@@ -1,89 +1,30 @@
-# Quantumult X Cookie → 青龙面板 同步
+# Quantumult X Cookie 抓取规则
 
-一个脚本，两个功能：
+本目录维护一个 Quantumult X 重写片段：[cookies.snippet](./cookies.snippet)。片段根据匹配到的 HTTPS 请求调用对应脚本；Cookie 的读取和存储行为由各脚本负责。
 
-1. **自定义要同步哪些 Cookie**：白名单，一行 = 一个，没写的不同步
-2. **同步推送到青龙**：自动创建 / 更新环境变量（青龙面板里直接可见），Cookie 没变化自动跳过
+## 导入和使用
 
-只做同步，**不做抓取**——Cookie 由你现有的 QX 抓取脚本（MaYIHEI 等）获取并存放在 `$prefs`（BoxJS 底层也是 `$prefs`），本脚本读取后推给青龙。
+可在 Quantumult X 的 `[rewrite_remote]` 中添加：
 
-## 配置
-
-编辑 `qx_cookie_sync_ql.js` 中的青龙配置常量和 `SYNC` 白名单：
-
-```js
-const QL_URL = "http://你的青龙地址:5700";
-const CLIENT_ID = "你的青龙 client_id";
-const CLIENT_SECRET = "你的青龙 client_secret";
-
-const SYNC = [
-  { key: "wps_cookie", env: "WPS_COOKIE", remarks: "WPS" },
-  { key: "qqmusic_cookie", env: "QQMUSIC_COOKIE", remarks: "QQ音乐" }
-];
+```ini
+https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/cookies.snippet, tag=获取 Cookies, update-interval=172800, opt-parser=false, enabled=true
 ```
 
-- `key`：Cookie 在 QX `$prefs` 里的名称（见下文）
-- `env`：青龙环境变量名，必须和青龙任务读取的一致
-- `remarks`：备注
-- `enabled: false` 可临时停用某项
+如果使用的是仓库副本，请将链接替换为你自己的 raw 文件地址。启用该重写资源，并按 Quantumult X 的要求配置 HTTPS 解密及受信任证书；否则 HTTPS 请求的请求头或请求体规则无法运行。随后打开对应 App，触发匹配的请求。
 
-如果你已经在 BoxJS 中配置了 `ql_cfg` 或 `ql_sync_list`，脚本仍会优先读取这些值；否则使用上面的脚本配置。本仓库不再包含 BoxJS 应用定义文件。
+## 支持的 Cookie 规则
 
-> 不要把真实的青龙密钥提交到公开仓库。
+目前包含：WPS、QQ 音乐、高德打车、小米商城、万达电影、追觅、灵狐灵购、一点万象、龙湖天街、名创优品、小米有品、小米抽奖、听听 FM、泡泡玛特、海底捞、林里、百度网盘、小黑盒和中国移动。
 
-## 快速开始（青龙侧 + 运行）
+中国移动需触发片段中配置的三类请求（登录、积分查询和活动抽奖）；规则会调用同一个 `cmcc.js` 脚本。
 
-1. **青龙建应用**：系统设置 → 应用设置 → 新建应用，权限勾选「环境变量」，得到 `client_id` / `client_secret`
-2. **配置**：按上面说明填写 `qx_cookie_sync_ql.js` 中的青龙地址、凭据和 Cookie 白名单
-3. **托管脚本**：把 `qx_cookie_sync_ql.js` 传到 GitHub / Gist，拿到 raw 链接
-4. **加定时任务**（`[task_local]`）：
+## 安全提示
 
-   ```
-   0 0,6,12,18 * * * https://raw.githubusercontent.com/你的用户名/你的仓库/main/qx_cookie_sync_ql.js, tag=同步Cookie到青龙, enabled=true
-   ```
-
-   > cron 表达式不要用 `0 */6 * * *` 这种步进写法（`*` 和 `/` 相邻会提前截断脚本注释导致报错），用 `0 0,6,12,18 * * *` 这种写法。建议同步任务排在青龙签到任务之前。
-
-5. **验证**：手动跑一次任务（QX 里点任务右侧运行按钮），通知显示「创建 X 个，更新 X 个」，青龙面板 → 环境变量里能看到对应变量
-
-## 怎么找 Cookie 在 $prefs 里的 key
-
-1. 打开抓取该 App 的 QX 脚本源码（比如 `wps.cookie.js`），搜索 `getdata("` 或 `valueForKey("`，括号里的字符串就是 key
-2. 或者打开 **BoxJS 面板**，查看该 App 数据的「名称」，就是 key（BoxJS 底层同样存在 `$prefs`，key 即名称）
-3. 把 key 填到白名单的 `key` 字段
-
-## 手动触发（只同步某一个）
-
-```
-event-interaction https://raw.githubusercontent.com/你的用户名/你的仓库/main/qx_cookie_sync_ql.js?env=WPS_COOKIE, tag=同步WPS到青龙, enabled=true
-```
-
-不加 `?env=` 就是全量同步。
+Cookie 属于敏感凭据。请勿公开分享捕获日志、导出数据或包含真实 Cookie 的配置。
 
 ## 文件
 
 | 文件 | 作用 |
 | --- | --- |
-| `qx_cookie_sync_ql.js` | 同步脚本（BoxJS 配置优先，脚本常量兜底） |
-| `cookies.snippet` | QX Cookie 抓取规则片段，包含中国移动等请求规则 |
-| `README.md` | 配置和使用说明 |
-
-## 常见问题
-
-- **`获取青龙 Token 失败 / code 401`**：`client_id`、`client_secret` 不对，或应用权限没勾「环境变量」。
-- **`$prefs 里没有 xxx，跳过`**：该 Cookie 还没被抓到，先打开对应 App 触发一次请求，让抓取脚本存好 Cookie 再同步。
-- **日志提示「BoxJS 配置解析失败」**：如果配置过 BoxJS，检查 `ql_cfg` / `ql_sync_list` 是否为合法 JSON；也可以清除对应 BoxJS 值，改用脚本内配置。
-- **青龙在局域网连不上**：在 `[filter_local]` 加直连规则，避免流量走代理：
-
-  ```
-  ip-cidr, 192.168.2.1/32, direct
-  ```
-
-- **同步的值不是纯 Cookie**：个别脚本在 `$prefs` 里存的是 JSON 对象（如 `{"cookie":"..."}`），这种需要自行处理，或把 `key` 指到它存 Cookie 字段的那个 key。
-- **青龙版本差异**：本脚本基于青龙 2.10+ OpenAPI；老版本接口不通时在青龙「应用设置」确认 OpenAPI 版本。
-- **通知太频繁**：把脚本里 `NOTIFY` 改成 `false` 只写日志。
-
-## 相关链接
-
-- 青龙 OpenAPI 环境变量操作说明：<https://www.hibbba.com/16234.html>
-- Quantumult X 重写规则文档：<https://qx.atlucky.me/shi-yong-fang-fa/pei-zhi-wen-jian-xiang-jie/zhong-xie-rewrite>
+| `cookies.snippet` | Quantumult X Cookie 抓取重写规则及所需 hostname |
+| `README.md` | 导入和使用说明 |
