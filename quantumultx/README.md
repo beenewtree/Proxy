@@ -7,40 +7,35 @@
 
 只做同步，**不做抓取**——Cookie 由你现有的 QX 抓取脚本（MaYIHEI 等）获取并存放在 `$prefs`（BoxJS 底层也是 `$prefs`），本脚本读取后推给青龙。
 
-## 配置方式（推荐）：BoxJS 面板，不用改脚本
+## 配置
 
-白名单和青龙凭据都存在 BoxJS 数据里，**增删要同步的 Cookie、改青龙地址都在 BoxJS 网页面板里完成，不用打开脚本**：
+编辑 `qx_cookie_sync_ql.js` 中的青龙配置常量和 `SYNC` 白名单：
 
-1. 打开 BoxJS 面板（Safari 访问 `http://boxjs.com`，或从 QX 的 BoxJS 入口进入）
-2. 添加应用：导入 `boxjs.json` 的 raw 链接（托管脚本后得到，如 `https://raw.githubusercontent.com/你的用户名/你的仓库/main/boxjs.json`），面板自动生成两个表单
-3. 填写两个数据：
+```js
+const QL_URL = "http://你的青龙地址:5700";
+const CLIENT_ID = "你的青龙 client_id";
+const CLIENT_SECRET = "你的青龙 client_secret";
 
-   **`ql_cfg`（青龙配置）**
-   ```json
-   {"url":"http://192.168.2.1:5700","client_id":"xxx","client_secret":"yyy"}
-   ```
+const SYNC = [
+  { key: "wps_cookie", env: "WPS_COOKIE", remarks: "WPS" },
+  { key: "qqmusic_cookie", env: "QQMUSIC_COOKIE", remarks: "QQ音乐" }
+];
+```
 
-   **`ql_sync_list`（同步白名单，数组里加一行 = 多同步一个 Cookie）**
-   ```json
-   [
-     {"key":"wps_cookie","env":"WPS_COOKIE","remarks":"WPS","enabled":true},
-     {"key":"qqmusic_cookie","env":"QQMUSIC_COOKIE","remarks":"QQ音乐","enabled":true}
-   ]
-   ```
-   - `key`：Cookie 在 `$prefs` 里的名称（怎么找，见下一节）
-   - `env`：青龙环境变量名，**必须和青龙任务读取的一致**
-   - `remarks`：备注
-   - `enabled` 设为 `false` 可临时停用，不用删
+- `key`：Cookie 在 QX `$prefs` 里的名称（见下文）
+- `env`：青龙环境变量名，必须和青龙任务读取的一致
+- `remarks`：备注
+- `enabled: false` 可临时停用某项
 
-4. 保存后下次任务运行自动生效
+如果你已经在 BoxJS 中配置了 `ql_cfg` 或 `ql_sync_list`，脚本仍会优先读取这些值；否则使用上面的脚本配置。本仓库不再包含 BoxJS 应用定义文件。
 
-> 不装 BoxJS 也能用：脚本顶部 `QL_URL / CLIENT_ID / CLIENT_SECRET` 和 `SYNC` 数组就是兜底配置（BoxJS 有配置时优先用 BoxJS）。
+> 不要把真实的青龙密钥提交到公开仓库。
 
 ## 快速开始（青龙侧 + 运行）
 
 1. **青龙建应用**：系统设置 → 应用设置 → 新建应用，权限勾选「环境变量」，得到 `client_id` / `client_secret`
-2. **配置**：按上面方式填 BoxJS（或改脚本常量）
-3. **托管脚本**：把 `qx_cookie_sync_ql.js`（和 `boxjs.json`）传到 GitHub / Gist，拿到 raw 链接
+2. **配置**：按上面说明填写 `qx_cookie_sync_ql.js` 中的青龙地址、凭据和 Cookie 白名单
+3. **托管脚本**：把 `qx_cookie_sync_ql.js` 传到 GitHub / Gist，拿到 raw 链接
 4. **加定时任务**（`[task_local]`）：
 
    ```
@@ -70,14 +65,14 @@ event-interaction https://raw.githubusercontent.com/你的用户名/你的仓库
 | 文件 | 作用 |
 | --- | --- |
 | `qx_cookie_sync_ql.js` | 同步脚本（BoxJS 配置优先，脚本常量兜底） |
-| `boxjs.json` | BoxJS 面板的应用定义，导入后生成配置表单 |
-| `huazhu_qinglong.js` | 参考示例（华住：抓取+同步一体，青龙接口调用一致） |
+| `cookies.snippet` | QX Cookie 抓取规则片段，包含中国移动等请求规则 |
+| `README.md` | 配置和使用说明 |
 
 ## 常见问题
 
 - **`获取青龙 Token 失败 / code 401`**：`client_id`、`client_secret` 不对，或应用权限没勾「环境变量」。
 - **`$prefs 里没有 xxx，跳过`**：该 Cookie 还没被抓到，先打开对应 App 触发一次请求，让抓取脚本存好 Cookie 再同步。
-- **日志提示「BoxJS 配置解析失败」**：BoxJS 里填的不是合法 JSON，打开面板检查 `ql_cfg` / `ql_sync_list` 格式。
+- **日志提示「BoxJS 配置解析失败」**：如果配置过 BoxJS，检查 `ql_cfg` / `ql_sync_list` 是否为合法 JSON；也可以清除对应 BoxJS 值，改用脚本内配置。
 - **青龙在局域网连不上**：在 `[filter_local]` 加直连规则，避免流量走代理：
 
   ```
