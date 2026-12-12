@@ -14,25 +14,47 @@ https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/cookies.snip
 
 ## 支持的 Cookie 规则
 
-| 支持的 Cookie 服务 |
-| --- |
-| WPS |
-| QQ 音乐 |
-| 高德打车 |
-| 小米商城 |
-| 万达电影 |
-| 追觅 |
-| 灵狐灵购 |
-| 一点万象 |
-| 名创优品 |
-| 小米有品 |
-| 小米抽奖 |
-| 听听 FM |
-| 泡泡玛特 |
-| 海底捞 |
-| 林里 |
-| 百度网盘 |
-| 小黑盒 |
+| 序号 | 支持的 Cookie 服务 | 脚本来源仓库 |
+| ---: | --- | --- |
+| 1 | 微博超话 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 2 | 腾讯视频 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 3 | 米游社 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 4 | 一点万象 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 5 | 小米商城 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 6 | 小米抽奖 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 7 | 有品 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 8 | 龙湖App | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 9 | QQ音乐 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 10 | 万达电影 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 11 | 听听FM | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 12 | WPS | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 13 | 扫描全能王 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 14 | 追觅 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 15 | 灵狐灵购 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 16 | NodeSeek | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 17 | 123社区 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 18 | 百度网盘 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 19 | 徕芬 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 20 | 顺丰速运 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 21 | 网易云 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 22 | 高德地图 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 23 | 哈啰 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 24 | 爱康 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 25 | 什么值得买 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 26 | 中国移动 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 27 | 中国联通 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 28 | 小黑盒 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 29 | 泡泡玛特 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 30 | 途虎养车 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 31 | 海底捞 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 32 | 惠省红包墙 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 33 | 名创优品 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 34 | 北京华联 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 35 | 龙德广场 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 36 | 龙湖天街 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 37 | 味多美 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 38 | 林里 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 39 | 影视飓风 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 
 ## 安全提示
 
@@ -44,3 +66,4 @@ Cookie 属于敏感凭据。请勿公开分享捕获日志、导出数据或包�
 | ------------------- | ----------------------------------------------- |
 | `cookies.snippet` | Quantumult X Cookie 抓取重写规则及所需 hostname |
 | `README.md`       | 导入和使用说明                                  |
+| `sources.json` | 外部 Cookie 规则来源配置 |
