@@ -37,7 +37,7 @@ description: "Quantumult X Cookie 规则维护助手 — 将外部仓库规则�
 }
 ```
 
-`type` 支持 `loon_lpx`、`qx_snippet` 和 `script_comment`。`include_tags` 为空时包含来源内所有规则；`exclude_tags` 可排除指定 tag。保持来源在 JSON 中的排列顺序，因为相同 URL 正则的规则会保留先出现的一条，其余以注释形式保留供手动切换。
+`type` 支持 `loon_lpx`、`qx_snippet` 和 `script_comment`。`include_tags` 为空时包含来源内所有规则；`exclude_tags` 可排除指定 tag。保持来源在 JSON 中的排列顺序；相同 URL 正则仅保留最先出现的一条，后续重复规则会丢弃。
 
 ## 操作步骤
 

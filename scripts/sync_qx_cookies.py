@@ -8,6 +8,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -40,6 +41,15 @@ class Rule:
 class ParsedSource:
     hostnames: tuple[str, ...]
     rules: tuple[Rule, ...]
+
+
+def rule_platform(rule: Rule) -> str:
+    script_path = urlsplit(rule.script_url).path.lower()
+    if "/miniprogram/" in script_path:
+        return "小程序"
+    if "/app/" in script_path:
+        return "App"
+    return "未注明"
 
 
 def _hostnames_from_lines(lines: list[str]) -> list[str]:
@@ -242,6 +252,20 @@ def filter_rules(source: dict[str, object], rules: tuple[Rule, ...]) -> list[Rul
     ]
 
 
+def deduplicate_rules(rules_by_source: list[list[Rule]]) -> list[list[Rule]]:
+    seen_regexes: set[str] = set()
+    deduplicated: list[list[Rule]] = []
+    for rules in rules_by_source:
+        unique_rules: list[Rule] = []
+        for rule in rules:
+            if rule.regex in seen_regexes:
+                continue
+            seen_regexes.add(rule.regex)
+            unique_rules.append(rule)
+        deduplicated.append(unique_rules)
+    return deduplicated
+
+
 def merge_hostnames(hostnames: list[str]) -> list[str]:
     unique: list[str] = []
     seen: set[str] = set()
@@ -275,25 +299,29 @@ def _source_repo_link(name: str, source_url: str) -> str:
 
 def render_readme(readme: str, sources: list[dict[str, object]], rules_by_source: list[list[Rule]]) -> str:
     rows: list[str] = []
-    seen: set[tuple[str, str]] = set()
-    index = 0
+    services: dict[tuple[str, str], tuple[dict[str, object], set[str]]] = {}
+    platform_order = {"App": 0, "小程序": 1, "未注明": 2}
     for source, rules in zip(sources, rules_by_source):
         for rule in rules:
             key = (rule.tag, str(source["name"]))
-            if key in seen:
-                continue
-            seen.add(key)
-            index += 1
-            service = re.sub(r"\s+Cookie$", "", rule.tag, flags=re.IGNORECASE)
-            repo = _source_repo_link(str(source["name"]), str(source["url"]))
-            rows.append(f"| {index} | {service} | {repo} |")
+            if key not in services:
+                services[key] = (source, set())
+            services[key][1].add(rule_platform(rule))
+
+    index = 0
+    for (tag, source_name), (source, platforms) in services.items():
+        index += 1
+        service = re.sub(r"\s+Cookie$", "", tag, flags=re.IGNORECASE)
+        platform = " / ".join(sorted(platforms, key=platform_order.__getitem__))
+        repo = _source_repo_link(source_name, str(source["url"]))
+        rows.append(f"| {index} | {service} | {platform} | {repo} |")
 
     support_table = "\n".join(
         [
             "## 支持的 Cookie 规则",
             "",
-            "| 序号 | 支持的 Cookie 服务 | 脚本来源仓库 |",
-            "| ---: | --- | --- |",
+            "| 序号 | 支持的 Cookie 服务 | 类型 | 脚本来源仓库 |",
+            "| ---: | --- | --- | --- |",
             *(rows or ["| - | 暂无已启用规则 | - |"]),
         ]
     ) + "\n"
@@ -330,29 +358,18 @@ def render_snippet(
         [hostname for parsed in parsed_sources for hostname in parsed.hostnames]
     )
     lines = ["#!name=获取 Cookies", f"hostname = {', '.join(hostnames)}", ""]
-    seen_regexes: set[str] = set()
     for source, rules in zip(sources, rules_by_source):
         if not rules:
             continue
         lines.append(f"# 来源：{source['name']}")
         for rule in rules:
             lines.append("")
-            if rule.regex in seen_regexes:
-                lines.extend(
-                    [
-                        "# [同 URL 冲突，按需手动切换]",
-                        f"# {rule.tag}",
-                        f"# {rule.regex} url {rule.kind} {rule.script_url}",
-                    ]
-                )
-            else:
-                seen_regexes.add(rule.regex)
-                lines.extend(
-                    [
-                        f"# {rule.tag}",
-                        f"{rule.regex} url {rule.kind} {rule.script_url}",
-                    ]
-                )
+            lines.extend(
+                [
+                    f"# [{rule_platform(rule)}] {rule.tag}",
+                    f"{rule.regex} url {rule.kind} {rule.script_url}",
+                ]
+            )
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -382,6 +399,7 @@ def synchronize() -> None:
         parsed_sources.append(parsed)
         rules_by_source.append(filter_rules(source, parsed.rules))
 
+    rules_by_source = deduplicate_rules(rules_by_source)
     snippet = render_snippet(active_sources, parsed_sources, rules_by_source)
     readme = render_readme(README_FILE.read_text(encoding="utf-8"), active_sources, rules_by_source)
     write_if_changed(SNIPPET_FILE, snippet)
