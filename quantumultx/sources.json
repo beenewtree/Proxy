@@ -1,0 +1,10 @@
+[
+  {
+    "name": "MaYIHEI/paperclip",
+    "enabled": true,
+    "type": "loon_lpx",
+    "url": "https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/loon/paperclip-cookie/paperclip-cookie.lpx",
+    "include_tags": [],
+    "exclude_tags": []
+  }
+]
