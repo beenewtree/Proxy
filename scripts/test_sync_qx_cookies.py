@@ -3,12 +3,14 @@ import unittest
 from sync_qx_cookies import (
     ParsedSource,
     Rule,
+    deduplicate_rules,
     filter_rules,
     merge_hostnames,
     parse_loon_lpx,
     parse_qx_snippet,
     parse_script_comment,
     render_snippet,
+    rule_platform,
 )
 
 
@@ -42,6 +44,31 @@ hostname = api.example.com, *.example.net
         self.assertEqual(parsed.hostnames, ("api.example.com",))
         self.assertEqual(parsed.rules[0].tag, "Example Cookie")
         self.assertEqual(parsed.rules[0].kind, "script-request-header")
+
+    def test_platform_is_inferred_from_script_path(self):
+        self.assertEqual(
+            rule_platform(
+                Rule("^app", "script-request-header", "https://raw.example/app/a.js", "App")
+            ),
+            "App",
+        )
+        self.assertEqual(
+            rule_platform(
+                Rule(
+                    "^mini",
+                    "script-request-header",
+                    "https://raw.example/miniprogram/a.js",
+                    "Mini",
+                )
+            ),
+            "小程序",
+        )
+        self.assertEqual(
+            rule_platform(
+                Rule("^unknown", "script-request-header", "https://raw.example/a.js", "Unknown")
+            ),
+            "未注明",
+        )
 
     def test_script_comment_extracts_only_header_configuration(self):
         parsed = parse_script_comment(
@@ -77,18 +104,25 @@ const value = 1;
 
         self.assertEqual(filter_rules(source, rules), [rules[0]])
 
-    def test_duplicate_url_regex_is_commented_and_documented(self):
+    def test_duplicate_url_regex_keeps_only_the_first_rule(self):
         sources = [
             {"name": "first/repo", "url": "https://example.com/a", "include_tags": [], "exclude_tags": []},
             {"name": "second/repo", "url": "https://example.com/b", "include_tags": [], "exclude_tags": []},
         ]
-        rule = Rule(r"^https:\/\/example\.com\/", "script-request-header", "https://example.com/a.js", "Example Cookie")
-        parsed = [ParsedSource(("example.com",), (rule,)), ParsedSource(("example.com",), (rule,))]
+        first_rule = Rule(r"^https:\/\/example\.com\/", "script-request-header", "https://example.com/a.js", "First Cookie")
+        duplicate_rule = Rule(r"^https:\/\/example\.com\/", "script-response-body", "https://example.com/b.js", "Duplicate Cookie")
+        parsed = [
+            ParsedSource(("example.com",), (first_rule,)),
+            ParsedSource(("example.com",), (duplicate_rule,)),
+        ]
+        rules_by_source = deduplicate_rules([[first_rule], [duplicate_rule]])
 
-        snippet = render_snippet(sources, parsed, [[rule], [rule]])
+        snippet = render_snippet(sources, parsed, rules_by_source)
 
-        self.assertIn("# [同 URL 冲突，按需手动切换]\n# Example Cookie\n# ^https", snippet)
-        self.assertEqual(snippet.count(" url script-request-header "), 2)
+        self.assertIn("# [未注明] First Cookie\n^https", snippet)
+        self.assertNotIn("Duplicate Cookie", snippet)
+        self.assertNotIn("同 URL 冲突", snippet)
+        self.assertEqual(snippet.count(r"^https:\/\/example\.com\/"), 1)
         self.assertEqual(snippet.splitlines()[1], "hostname = example.com")
 
 
