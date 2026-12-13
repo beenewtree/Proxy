@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/boxjs.json
 
 ### 1. `sources.json` 配置规范
 
-所有来源统一在 [sources.json](./sources.json) 维护，**禁止直接手工编辑生成物**（`cookies.snippet`、`qinglong-manifest.json`）。
+所有来源统一在 [sources.json](./sources.json) 维护，**禁止直接手工编辑生成物**（`cookies.snippet`、`boxjs.json`、`qinglong-manifest.json`）。
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ python3 scripts/sync_qx_cookies.py && python3 -m unittest discover -s scripts -v
 加个脚本：https://gist.githubusercontent.com/.../demo.js
 ```
 
-AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新 `quantumultx/sources.json`，重新生成 `cookies.snippet`、`qinglong-manifest.json` 与 `quantumultx/README.md`，跑完单测后直接提交推送到 `main`。
+AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新 `quantumultx/sources.json`，重新生成 `cookies.snippet`、`boxjs.json`、`qinglong-manifest.json` 与 `quantumultx/README.md`，跑完单测后直接提交推送到 `main`。
 
 ## 支持的 Cookie 规则
 

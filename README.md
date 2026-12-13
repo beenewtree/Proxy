@@ -6,10 +6,10 @@
 
 | 目录 | 说明 | 详细文档 |
 | --- | --- | --- |
-| [`quantumultx/`](./quantumultx/) | Quantumult X Cookie 抓取规则与青龙面板联动清单（以 `sources.json` 为单一事实来源自动生成） | [quantumultx/README.md](./quantumultx/README.md) |
+| [`quantumultx/`](./quantumultx/) | Quantumult X Cookie 抓取规则、BoxJS 聚合订阅与青龙面板联动清单（以 `sources.json` 为单一事实来源自动生成） | [quantumultx/README.md](./quantumultx/README.md) |
 | [`loon/`](./loon/) | Loon 基础配置、Cookie 抓取插件与定时签到脚本 | [loon/README.md](./loon/README.md) |
 | [`openclash/`](./openclash/) | OpenClash / Mihomo 统一配置、策略组覆写与 Subconverter 模板 | [openclash/README.md](./openclash/README.md) |
-| [`scripts/`](./scripts/) | Quantumult X 重写片段与青龙清单自动同步脚本及单元测试 | 见 [quantumultx/README.md](./quantumultx/README.md#2-本地同步与校验) |
+| [`scripts/`](./scripts/) | Quantumult X 重写片段、BoxJS 订阅与青龙清单自动同步脚本及单元测试 | 见 [quantumultx/README.md](./quantumultx/README.md#2-本地同步与校验) |
 | [`.agents/skills/`](./.agents/skills/) | 仓库内置 AI 代理技能（`qx-script-sync`、`loon-helper`） | 见对应子目录 README |
 
 ## 免责声明

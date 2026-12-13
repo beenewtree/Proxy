@@ -4,8 +4,9 @@ description: >-
   Add, update, or remove Quantumult X / Loon cookie-capture and QingLong
   check-in scripts in this repository. Use whenever the user provides a script
   URL (GitHub, Gist, .lpx, .snippet) or pasted rule snippet and wants to update
-  quantumultx/sources.json, regenerate cookies.snippet + qinglong-manifest.json
-  + quantumultx/README.md, run unit tests, and push directly to main.
+  quantumultx/sources.json, regenerate cookies.snippet + boxjs.json +
+  qinglong-manifest.json + quantumultx/README.md, run unit tests, and push
+  directly to main.
 ---
 
 # Quantumult X & 青龙统一清单维护技能
@@ -35,7 +36,7 @@ description: >-
    - **`platform`**：`App`、`小程序` 或 `未注明`（优先按脚本路径 `/app/`、`/miniprogram/` 与源码/域名判断）。
    - **是否分离式脚本**：若抓 Cookie 的脚本名以 `.cookie.js` / `.inject.js` / `.data.js` 结尾，主动查找对应的主签到脚本 URL 填入 `run_url`。
    - **青龙清单字段**：普通单文件脚本无需手填 `cookie_keys` / `aux_keys` / `cron`（`sync_qx_cookies.py` 会自动跳过 `function Env` 模板与调试/缓存键，区分主 Cookie 键与布尔开关，并在缺少定时头时自动生成稳定错峰 cron）；仅当源码混淆、分离式脚本或用户指定特殊定时时，才显式补充可选字段。
-   - **避免重复托管**：若来源仓库本身已通过原生 BoxJS 订阅在青龙托管（如 `MaYIHEI/paperclip`），标记 `"qinglong": false`。
+   - **避免重复托管与 BoxJS 聚合**：若来源仓库本身已通过原生 BoxJS 订阅在青龙托管（如 `MaYIHEI/paperclip`），标记 `"qinglong": false`，并可配置 `"boxjs_url"` 将其上游 BoxJS 订阅一并合并进 `quantumultx/boxjs.json`。
 
 ### 2. 更新 `quantumultx/sources.json` 并生成产物
 1. 将新来源追加（或更新）至 `quantumultx/sources.json`（保留既有顺序，相同 URL 正则按先到先得去重）。
@@ -45,6 +46,7 @@ description: >-
    ```
 3. 核查产物质量：
    - 检查 `quantumultx/cookies.snippet` 中的 `hostname` 与规则格式正确；
+   - 检查 `quantumultx/boxjs.json` 已包含目标应用及其 `keys`（保障 BoxJS 备份到 Gist 时能导出对应 Cookie 键）；
    - 检查 `quantumultx/qinglong-manifest.json` 中目标条目的 `status` 为 `"ready"`，且 `cookie_keys`、`aux_keys`、`tasks`、`runtime_mode` 准确无误；
    - 检查 `git diff` 确认不含任何敏感信息或意外改动。
 
@@ -56,6 +58,6 @@ rm -rf scripts/__pycache__ && git add quantumultx/sources.json quantumultx/cooki
 
 ### 4. 汇报结果
 简洁列出：
-- 新增/更新的圈 X 规则名称与类型（`App` / `小程序`）；
+- 新增/更新的圈 X 规则名称与类型（`App` / `小程序`），并提醒刷新圈 X 重写与 BoxJS 聚合订阅后再同步 Gist；
 - `qinglong-manifest.json` 识别出的 `cookie_keys`、`aux_keys`、定时 `cron` 与运行模式（`node` / `qx_shim`）；
 - 本次推送的 commit hash。
