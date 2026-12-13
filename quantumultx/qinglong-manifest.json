@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/sync_qx_cookies.py",
+  "apps": [
+    {
+      "app_id": "ext.sliverkiss_teamilk",
+      "name": "奶茶多合一签到",
+      "source": "Sliverkiss (Gist)",
+      "platform": "小程序",
+      "script_rel": "qx_auto/sliverkiss_teamilk.js",
+      "cookie_url": "https://gist.githubusercontent.com/Sliverkiss/8b4f5487e0f28786c7dec9c7484dcd5e/raw/teaMilk.js",
+      "run_url": "https://gist.githubusercontent.com/Sliverkiss/8b4f5487e0f28786c7dec9c7484dcd5e/raw/teaMilk.js",
+      "cookie_keys": [
+        "teaMilk_data"
+      ],
+      "aux_keys": [
+        "teaMilk_remove",
+        "yht_water"
+      ],
+      "tasks": [
+        {
+          "schedule": "34 9 * * *",
+          "name": "奶茶多合一签到"
+        }
+      ],
+      "cron_source": "auto_staggered",
+      "runtime_mode": "node",
+      "source_mode": "boxjs_authoritative",
+      "status": "ready"
+    }
+  ]
+}

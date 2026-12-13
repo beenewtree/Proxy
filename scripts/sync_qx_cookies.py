@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Aggregate external Quantumult X and Loon Cookie rules."""
+"""Aggregate external Quantumult X / Loon Cookie rules and QingLong task manifest."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlsplit
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -17,7 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES_FILE = ROOT / "quantumultx" / "sources.json"
 SNIPPET_FILE = ROOT / "quantumultx" / "cookies.snippet"
 README_FILE = ROOT / "quantumultx" / "README.md"
+MANIFEST_FILE = ROOT / "quantumultx" / "qinglong-manifest.json"
+DEFAULT_REPO_RAW_BASE = "https://raw.githubusercontent.com/beenewtree/Proxy/main"
 SUPPORTED_TYPES = {"loon_lpx", "qx_snippet", "script_comment"}
+VALID_PLATFORMS = {"App", "小程序", "未注明"}
+VALID_SOURCE_MODES = {"boxjs_authoritative", "boxjs_if_present_else_ql_env"}
+
 SCRIPT_RULE = re.compile(
     r"^(?P<regex>.+?)\s+url\s+"
     r"(?P<kind>script-(?:request|response)-(?:header|body))\s+"
@@ -26,12 +33,90 @@ SCRIPT_RULE = re.compile(
 LOON_RULE_START = re.compile(
     r"^(?P<action>request|response)\s+if\s+\$\{url\}\s*~=\s*/", re.IGNORECASE
 )
-LOON_SCRIPT = re.compile(r"\bthen\s+script\(\"(?P<script>[^\"]+)\"\)", re.IGNORECASE)
+LOON_SCRIPT = re.compile(r'\bthen\s+script\("(?P<script>[^"]+)"\)', re.IGNORECASE)
 LOON_CLASSIC_RULE = re.compile(
     r"^(?P<action>http-request|http-response)\s+(?P<regex>\S+)\s+(?P<params>.+?)\s*$",
     re.IGNORECASE,
 )
-VALID_PLATFORMS = {"App", "小程序", "未注明"}
+QX_TASK_RULE = re.compile(
+    r"^(?P<cron>\S+\s+\S+\s+\S+\s+\S+\s+\S+)\s+(?P<script>https?://[^,\s]+)(?P<rest>.*)$"
+)
+LOON_CRON_RULE = re.compile(
+    r'^cron\s+"(?P<cron>\S+\s+\S+\s+\S+\s+\S+\s+\S+)"\s+(?P<params>.+?)\s*$',
+    re.IGNORECASE,
+)
+CRON_FIVE_FIELD = re.compile(r"^\S+\s+\S+\s+\S+\s+\S+\s+\S+$")
+NODE_BRANCH_RE = re.compile(
+    r"isNode\(\)|typeof\s+module\s*!==|require\(['\"](?:https?|axios|got|node-fetch)"
+)
+COOKIE_ONLY_SUFFIXES = (".cookie.js", ".inject.js", ".data.js")
+
+IGNORE_EXACT_KEYS = {
+    "is_debug",
+    "is_dedug",
+    "debug",
+    "bark_key",
+    "mc_debug",
+    "node_env",
+    "path",
+    "home",
+    "pwd",
+    "fskey",
+    "tz",
+    "lang",
+    "term",
+}
+IGNORE_KEY_PREFIXES = (
+    "@chavy_",
+    "cfg_",
+    "ql_",
+    "bark_",
+    "push_",
+    "tg_",
+    "dd_",
+    "qywx_",
+    "gotify_",
+    "igot_",
+    "pushplus_",
+    "deer_",
+    "server_",
+    "httpapi",
+    "notify_",
+)
+IGNORE_KEY_SUFFIXES = (
+    "_code",
+    "_clear",
+    "_debug",
+    "_dedug",
+    "_status",
+    "_state",
+    "_run_state",
+    "_track",
+    "_done",
+    "_target",
+    "_pending",
+    "_sms_pending",
+    "_delete_cookie",
+    "_random",
+    "_window",
+    "_lottery",
+    "_request_time",
+    "_req_interval",
+    "_msg_max_num",
+)
+AUX_KEY_SUFFIXES = (
+    "_ua",
+    "_replay",
+    "_games",
+    "_game_roles",
+    "_remove",
+    "_water",
+    "_switch",
+    "_notify",
+    "_enable",
+    "_mute",
+    "_silent",
+)
 
 
 @dataclass(frozen=True)
@@ -46,6 +131,26 @@ class Rule:
 class ParsedSource:
     hostnames: tuple[str, ...]
     rules: tuple[Rule, ...]
+
+
+def is_http_url(value: str) -> bool:
+    return value.startswith(("http://", "https://"))
+
+
+def resolve_local_path(rel_path: str, root: Path = ROOT) -> Path:
+    candidate = (root / rel_path).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError as error:
+        raise ValueError(f"Local path escapes repository root: {rel_path!r}") from error
+    return candidate
+
+
+def resolve_public_url(url_or_path: str, raw_base: str = DEFAULT_REPO_RAW_BASE) -> str:
+    if is_http_url(url_or_path):
+        return url_or_path
+    normalized = url_or_path.lstrip("./").replace("\\", "/")
+    return f"{raw_base.rstrip('/')}/{normalized}"
 
 
 def rule_platform(rule: Rule, default_platform: str | None = None) -> str:
@@ -258,7 +363,39 @@ def parse_source(source_type: str, text: str) -> ParsedSource:
     raise ValueError(f"Unsupported source type: {source_type}")
 
 
-def load_sources(path: Path = SOURCES_FILE) -> list[dict[str, object]]:
+def _validate_cron_field(source_name: str, value: object) -> list[dict[str, str]]:
+    if isinstance(value, str):
+        sched = value.strip()
+        if not CRON_FIVE_FIELD.match(sched):
+            raise ValueError(f"Source {source_name!r} has an invalid cron expression {value!r}")
+        return [{"schedule": sched, "name": ""}]
+    if isinstance(value, list):
+        items: list[dict[str, str]] = []
+        for entry in value:
+            if isinstance(entry, str):
+                sched = entry.strip()
+                if not CRON_FIVE_FIELD.match(sched):
+                    raise ValueError(
+                        f"Source {source_name!r} has an invalid cron expression {entry!r}"
+                    )
+                items.append({"schedule": sched, "name": ""})
+            elif isinstance(entry, dict):
+                sched = str(entry.get("schedule") or "").strip()
+                name = str(entry.get("name") or "").strip()
+                if not CRON_FIVE_FIELD.match(sched):
+                    raise ValueError(
+                        f"Source {source_name!r} has an invalid cron schedule {sched!r}"
+                    )
+                items.append({"schedule": sched, "name": name})
+            else:
+                raise ValueError(f"Source {source_name!r} has an invalid cron entry {entry!r}")
+        if not items:
+            raise ValueError(f"Source {source_name!r} has an empty cron list")
+        return items
+    raise ValueError(f"Source {source_name!r} has an invalid cron value {value!r}")
+
+
+def load_sources(path: Path = SOURCES_FILE, root: Path = ROOT) -> list[dict[str, object]]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -274,26 +411,56 @@ def load_sources(path: Path = SOURCES_FILE) -> list[dict[str, object]]:
                 raise ValueError(f"Source #{index + 1} is missing {field!r}")
         if not isinstance(source["name"], str) or not source["name"].strip():
             raise ValueError(f"Source #{index + 1} has an invalid name")
+        source_name = str(source["name"])
         if not isinstance(source["enabled"], bool):
-            raise ValueError(f"Source {source['name']!r} has a non-boolean enabled value")
+            raise ValueError(f"Source {source_name!r} has a non-boolean enabled value")
         if not isinstance(source["type"], str) or source["type"] not in SUPPORTED_TYPES:
-            raise ValueError(f"Source {source['name']!r} has unsupported type {source['type']!r}")
-        if not isinstance(source["url"], str) or not source["url"].startswith(("http://", "https://")):
-            raise ValueError(f"Source {source['name']!r} has an invalid URL")
+            raise ValueError(f"Source {source_name!r} has unsupported type {source['type']!r}")
+        if not isinstance(source["url"], str) or not source["url"].strip():
+            raise ValueError(f"Source {source_name!r} has an invalid URL")
+        if not is_http_url(source["url"]):
+            resolve_local_path(source["url"], root=root)
         for field in ("include_tags", "exclude_tags"):
             value = source.get(field, [])
             if not isinstance(value, list) or not all(isinstance(tag, str) for tag in value):
-                raise ValueError(f"Source {source['name']!r} has an invalid {field}")
+                raise ValueError(f"Source {source_name!r} has an invalid {field}")
             source[field] = value
         if "platform" in source:
             platform = source["platform"]
             if not isinstance(platform, str) or platform not in VALID_PLATFORMS:
-                raise ValueError(f"Source {source['name']!r} has an invalid platform {platform!r}")
+                raise ValueError(f"Source {source_name!r} has an invalid platform {platform!r}")
+        if "qinglong" in source and not isinstance(source["qinglong"], bool):
+            raise ValueError(f"Source {source_name!r} has a non-boolean qinglong value")
+        if "run_url" in source:
+            run_url = source["run_url"]
+            if not isinstance(run_url, str) or not run_url.strip():
+                raise ValueError(f"Source {source_name!r} has an invalid run_url")
+            if not is_http_url(run_url):
+                resolve_local_path(run_url, root=root)
+        for field in ("app_id", "task_name"):
+            if field in source:
+                val = source[field]
+                if not isinstance(val, str) or not val.strip():
+                    raise ValueError(f"Source {source_name!r} has an invalid {field}")
+        for field in ("cookie_keys", "aux_keys"):
+            if field in source:
+                val = source[field]
+                if not isinstance(val, list) or not all(isinstance(k, str) and k.strip() for k in val):
+                    raise ValueError(f"Source {source_name!r} has an invalid {field}")
+        if "cron" in source:
+            _validate_cron_field(source_name, source["cron"])
+        if "source_mode" in source:
+            mode = source["source_mode"]
+            if not isinstance(mode, str) or mode not in VALID_SOURCE_MODES:
+                raise ValueError(f"Source {source_name!r} has an invalid source_mode {mode!r}")
     return data
 
 
-def fetch_source(url: str) -> str:
-    request = Request(url, headers={"User-Agent": "Proxy-qx-cookie-sync/1.0"})
+def fetch_source(url_or_path: str, root: Path = ROOT) -> str:
+    if not is_http_url(url_or_path):
+        local_file = resolve_local_path(url_or_path, root=root)
+        return local_file.read_text(encoding="utf-8-sig")
+    request = Request(url_or_path, headers={"User-Agent": "Proxy-qx-cookie-sync/1.0"})
     with urlopen(request, timeout=30) as response:
         return response.read().decode("utf-8-sig")
 
@@ -345,11 +512,359 @@ def merge_hostnames(hostnames: list[str]) -> list[str]:
     ]
 
 
+# ---------- QingLong Manifest Metadata Extraction ----------
+
+def strip_env_boilerplate(script_text: str) -> str:
+    """Exclude Chavy's standard trailing `function Env(...)` helper from static scans."""
+    match = re.search(r"^\s*function\s+Env\s*\(", script_text, re.MULTILINE)
+    if match:
+        return script_text[: match.start()]
+    return script_text
+
+
+def _is_ignored_key(key: str) -> bool:
+    kl = key.lower()
+    if not key or len(key) > 80 or any(ch.isspace() for ch in key):
+        return True
+    if kl in IGNORE_EXACT_KEYS:
+        return True
+    if kl.startswith(IGNORE_KEY_PREFIXES):
+        return True
+    if kl.endswith(IGNORE_KEY_SUFFIXES):
+        return True
+    if "_task_" in kl:
+        return True
+    return False
+
+
+def _looks_like_aux_key(key: str, line: str) -> bool:
+    kl = key.lower()
+    if kl.endswith(AUX_KEY_SUFFIXES):
+        return True
+    if re.search(r"\b(?:is|enable|use|auto|need)_[a-z0-9_]*\s*=", line, re.IGNORECASE):
+        return True
+    if re.search(r"\|\|\s*['\"]?(?:true|false)['\"]?", line, re.IGNORECASE):
+        return True
+    if re.search(r"={2,3}\s*['\"]?(?:true|false)['\"]?", line, re.IGNORECASE):
+        return True
+    return False
+
+
+def extract_script_keys(script_text: str) -> tuple[list[str], list[str]]:
+    """Return `(cookie_keys, aux_keys)` inferred from script source."""
+    body = strip_env_boilerplate(script_text)
+
+    # Resolve top-level string constant assignments such as `const ckName = "teaMilk_data"`
+    const_map: dict[str, str] = {}
+    for match in re.finditer(
+        r"""\b(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(['"])([^'"\n]+)\2""",
+        body,
+    ):
+        const_map[match.group(1)] = match.group(3).strip()
+
+    primary_keys: list[str] = []
+    aux_keys: list[str] = []
+
+    def record(raw_key: str, line: str) -> None:
+        key = raw_key.strip()
+        if _is_ignored_key(key):
+            return
+        if _looks_like_aux_key(key, line):
+            if key not in aux_keys and key not in primary_keys:
+                aux_keys.append(key)
+        else:
+            if key in aux_keys:
+                aux_keys.remove(key)
+            if key not in primary_keys:
+                primary_keys.append(key)
+
+    patterns = (
+        re.compile(r"""process\.env\.([A-Za-z_][A-Za-z0-9_]*)"""),
+        re.compile(r"""process\.env\[\s*(['"])([^'"\n]+)\1\s*\]"""),
+        re.compile(r"""\$\.(?:getdata|getval|getjson)\(\s*(['"])([^'"\n]+)\1\s*\)"""),
+        re.compile(r"""\$\.(?:setdata|setval|setjson)\([^,\n]+,\s*(['"])([^'"\n]+)\1\s*\)"""),
+        re.compile(r"""\$prefs\.valueForKey\(\s*(['"])([^'"\n]+)\1\s*\)"""),
+        re.compile(r"""\$persistentStore\.read\(\s*(['"])([^'"\n]+)\1\s*\)"""),
+    )
+    ident_patterns = (
+        re.compile(r"""process\.env\[\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\]"""),
+        re.compile(r"""\$\.(?:getdata|getval|getjson)\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)"""),
+        re.compile(r"""\$\.(?:setdata|setval|setjson)\([^,\n]+,\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)"""),
+        re.compile(r"""\$prefs\.valueForKey\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)"""),
+        re.compile(r"""\$persistentStore\.read\(\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)"""),
+    )
+
+    for line in body.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("//", "*", "/*")):
+            continue
+        for pat in patterns:
+            for match in pat.finditer(line):
+                key = match.group(2) if match.lastindex and match.lastindex >= 2 else match.group(1)
+                record(key, line)
+        for pat in ident_patterns:
+            for match in pat.finditer(line):
+                ident = match.group(1)
+                if ident in const_map:
+                    record(const_map[ident], line)
+
+    return primary_keys, aux_keys
+
+
+def extract_script_name(script_text: str, fallback_tag: str) -> str:
+    header_lines = _script_header_lines(script_text)
+    for line in header_lines:
+        match = re.match(r"^@Description\s*[:：]\s*(.+)$", line.strip(), re.IGNORECASE)
+        if match:
+            desc = match.group(1).strip()
+            if desc and len(desc) <= 24:
+                return desc
+
+    cleaned_tag = re.sub(
+        r"(?:\s*(?:获取\s*token|获取\s*cookie|cookie|token))+$",
+        "",
+        fallback_tag.strip(),
+        flags=re.IGNORECASE,
+    ).strip()
+    if cleaned_tag:
+        return cleaned_tag
+
+    env_match = re.search(r"""new\s+Env\(\s*(['"])([^'"\n]+)\1""", script_text)
+    if env_match:
+        return env_match.group(2).strip()
+    return fallback_tag.strip() or "Unnamed Script"
+
+
+def extract_script_crons(script_text: str, default_name: str) -> list[dict[str, str]]:
+    tasks: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for raw_line in _script_header_lines(script_text):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        qx_match = QX_TASK_RULE.match(line)
+        if qx_match:
+            sched = qx_match.group("cron").strip()
+            rest = qx_match.group("rest")
+            tag_match = re.search(r"\btag\s*=\s*([^,]+)", rest, re.IGNORECASE)
+            name = tag_match.group(1).strip() if tag_match else default_name
+            key = (sched, name)
+            if key not in seen:
+                seen.add(key)
+                tasks.append({"schedule": sched, "name": name})
+            continue
+        loon_match = LOON_CRON_RULE.match(line)
+        if loon_match:
+            sched = loon_match.group("cron").strip()
+            params = loon_match.group("params")
+            tag_match = re.search(
+                r'\btag\s*=\s*(?:"(?P<qtag>[^"]+)"|(?P<tag>[^,]+))', params, re.IGNORECASE
+            )
+            name = (
+                (tag_match.group("qtag") or tag_match.group("tag") or "").strip()
+                if tag_match
+                else default_name
+            )
+            key = (sched, name)
+            if key not in seen:
+                seen.add(key)
+                tasks.append({"schedule": sched, "name": name})
+    return tasks
+
+
+def default_staggered_cron(app_id: str) -> str:
+    digest = hashlib.sha256(app_id.encode("utf-8")).digest()
+    minute = 5 + (digest[0] % 51)
+    hour = 8 + (digest[1] % 2)
+    return f"{minute} {hour} * * *"
+
+
+def detect_runtime_mode(script_text: str) -> str:
+    body = strip_env_boilerplate(script_text)
+    if "$task.fetch" in body and not NODE_BRANCH_RE.search(body):
+        return "qx_shim"
+    return "node"
+
+
+def _slugify(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
+    return slug or "script"
+
+
+def _derive_slug(source_name: str, run_url: str) -> str:
+    stem = Path(urlsplit(run_url).path).stem
+    owner_part = re.sub(r"\([^)]*\)", "", source_name).strip()
+    owner_slug = _slugify(owner_part)
+    stem_slug = _slugify(stem)
+    if owner_slug and stem_slug and owner_slug != stem_slug and not stem_slug.startswith(owner_slug):
+        return f"{owner_slug}_{stem_slug}"
+    return stem_slug or owner_slug or "script"
+
+
+def build_qinglong_manifest(
+    sources: list[dict[str, object]],
+    rules_by_source: list[list[Rule]],
+    source_texts: list[str],
+    fetcher: Callable[[str], str] = fetch_source,
+) -> dict[str, object]:
+    apps: list[dict[str, object]] = []
+    used_slugs: set[str] = set()
+    script_cache: dict[str, str] = {}
+
+    for source, rules, raw_text in zip(sources, rules_by_source, source_texts):
+        if not source.get("qinglong", True):
+            continue
+        if not rules:
+            continue
+
+        source_name = str(source["name"])
+        source_url = str(source["url"])
+        source_public_url = resolve_public_url(source_url)
+        script_cache[source_url] = raw_text
+        script_cache[source_public_url] = raw_text
+
+        default_platform = source.get("platform")
+        default_platform = default_platform if isinstance(default_platform, str) else None
+        explicit_run_url = source.get("run_url")
+        explicit_run_url = str(explicit_run_url) if isinstance(explicit_run_url, str) else None
+
+        grouped: dict[str, list[Rule]] = {}
+        for rule in rules:
+            target = explicit_run_url or rule.script_url
+            grouped.setdefault(target, []).append(rule)
+
+        for target_ref, group_rules in grouped.items():
+            cookie_url = group_rules[0].script_url
+            run_public_url = resolve_public_url(target_ref)
+            base_slug = _derive_slug(source_name, run_public_url)
+            slug = base_slug
+            if slug in used_slugs:
+                slug = f"{base_slug}_{hashlib.sha256(run_public_url.encode('utf-8')).hexdigest()[:6]}"
+            used_slugs.add(slug)
+
+            app_id = (
+                str(source["app_id"]).strip()
+                if len(grouped) == 1 and isinstance(source.get("app_id"), str)
+                else f"ext.{slug}"
+            )
+            script_rel = f"qx_auto/{slug}.js"
+            platform = rule_platform(group_rules[0], default_platform)
+            source_mode = str(source.get("source_mode") or "boxjs_authoritative")
+
+            filename_lower = Path(urlsplit(run_public_url).path).name.lower()
+            is_cookie_only = (
+                explicit_run_url is None and filename_lower.endswith(COOKIE_ONLY_SUFFIXES)
+            )
+            if is_cookie_only:
+                task_name = (
+                    str(source["task_name"]).strip()
+                    if len(grouped) == 1 and isinstance(source.get("task_name"), str)
+                    else extract_script_name("", group_rules[0].tag)
+                )
+                apps.append(
+                    {
+                        "app_id": app_id,
+                        "name": task_name,
+                        "source": source_name,
+                        "platform": platform,
+                        "script_rel": script_rel,
+                        "cookie_url": cookie_url,
+                        "run_url": run_public_url,
+                        "cookie_keys": list(source.get("cookie_keys") or []),
+                        "aux_keys": list(source.get("aux_keys") or []),
+                        "tasks": [],
+                        "cron_source": "none",
+                        "runtime_mode": "unknown",
+                        "source_mode": source_mode,
+                        "status": "needs_run_url",
+                    }
+                )
+                continue
+
+            script_text = script_cache.get(target_ref) or script_cache.get(run_public_url)
+            if script_text is None:
+                try:
+                    script_text = fetcher(target_ref)
+                except (URLError, TimeoutError, OSError) as error:
+                    raise RuntimeError(
+                        f"Unable to fetch execution script for {source_name!r} ({target_ref}): {error}"
+                    ) from error
+                script_cache[target_ref] = script_text
+                script_cache[run_public_url] = script_text
+
+            auto_name = extract_script_name(script_text, group_rules[0].tag)
+            task_name = (
+                str(source["task_name"]).strip()
+                if len(grouped) == 1 and isinstance(source.get("task_name"), str)
+                else auto_name
+            )
+
+            auto_cookie_keys, auto_aux_keys = extract_script_keys(script_text)
+            cookie_keys = (
+                [str(k).strip() for k in source["cookie_keys"]]
+                if "cookie_keys" in source
+                else auto_cookie_keys
+            )
+            aux_keys = (
+                [str(k).strip() for k in source["aux_keys"]]
+                if "aux_keys" in source
+                else auto_aux_keys
+            )
+
+            if "cron" in source:
+                raw_tasks = _validate_cron_field(source_name, source["cron"])
+                tasks = [
+                    {"schedule": t["schedule"], "name": t["name"] or task_name}
+                    for t in raw_tasks
+                ]
+                cron_source = "explicit"
+            else:
+                extracted_tasks = extract_script_crons(script_text, task_name)
+                if extracted_tasks:
+                    tasks = extracted_tasks
+                    cron_source = "script_comment"
+                else:
+                    tasks = [{"schedule": default_staggered_cron(app_id), "name": task_name}]
+                    cron_source = "auto_staggered"
+
+            runtime_mode = detect_runtime_mode(script_text)
+            status = "ready" if cookie_keys else "needs_cookie_keys"
+
+            apps.append(
+                {
+                    "app_id": app_id,
+                    "name": task_name,
+                    "source": source_name,
+                    "platform": platform,
+                    "script_rel": script_rel,
+                    "cookie_url": cookie_url,
+                    "run_url": run_public_url,
+                    "cookie_keys": cookie_keys,
+                    "aux_keys": aux_keys,
+                    "tasks": tasks,
+                    "cron_source": cron_source,
+                    "runtime_mode": runtime_mode,
+                    "source_mode": source_mode,
+                    "status": status,
+                }
+            )
+
+    return {
+        "schema_version": 1,
+        "generated_by": "scripts/sync_qx_cookies.py",
+        "apps": apps,
+    }
+
+
+def render_manifest(manifest: dict[str, object]) -> str:
+    return json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+
+
 def _source_repo_link(name: str, source_url: str) -> str:
     if re.fullmatch(r"[\w.-]+/[\w.-]+", name):
         url = f"https://github.com/{name}"
     else:
-        url = source_url
+        url = resolve_public_url(source_url)
     return f"[{name}]({url})"
 
 
@@ -397,8 +912,17 @@ def render_readme(readme: str, sources: list[dict[str, object]], rules_by_source
     if not files_section:
         raise ValueError("README.md is missing the '文件' section")
     file_table = files_section.group(1)
+    modified_table = False
     if "`sources.json`" not in file_table:
         file_table = file_table.rstrip() + "\n| `sources.json` | 外部 Cookie 规则来源配置 |"
+        modified_table = True
+    if "`qinglong-manifest.json`" not in file_table:
+        file_table = (
+            file_table.rstrip()
+            + "\n| `qinglong-manifest.json` | 青龙自动联动清单（脚本 URL、Cookie 键与定时映射） |"
+        )
+        modified_table = True
+    if modified_table:
         updated = (
             updated[: files_section.start(1)]
             + file_table
@@ -447,6 +971,7 @@ def synchronize() -> None:
     parsed_sources: list[ParsedSource] = []
     rules_by_source: list[list[Rule]] = []
     active_sources: list[dict[str, object]] = []
+    source_texts: list[str] = []
     for source in sources:
         if not source["enabled"]:
             continue
@@ -459,13 +984,16 @@ def synchronize() -> None:
         parsed = parse_source(str(source["type"]), text)
         active_sources.append(source)
         parsed_sources.append(parsed)
+        source_texts.append(text)
         rules_by_source.append(filter_rules(source, parsed.rules))
 
     rules_by_source = deduplicate_rules(rules_by_source)
     snippet = render_snippet(active_sources, parsed_sources, rules_by_source)
     readme = render_readme(README_FILE.read_text(encoding="utf-8"), active_sources, rules_by_source)
+    manifest = build_qinglong_manifest(active_sources, rules_by_source, source_texts)
     write_if_changed(SNIPPET_FILE, snippet)
     write_if_changed(README_FILE, readme)
+    write_if_changed(MANIFEST_FILE, render_manifest(manifest))
 
 
 def main() -> int:
