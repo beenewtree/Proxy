@@ -53,6 +53,7 @@ https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/cookies.snip
 | 35 | 味多美 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 36 | 林里 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 37 | 影视飓风 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
+| 38 | 奶茶获取token | 小程序 | [Sliverkiss (Gist)](https://gist.githubusercontent.com/Sliverkiss/8b4f5487e0f28786c7dec9c7484dcd5e/raw/teaMilk.js) |
 
 ## 安全提示
 
