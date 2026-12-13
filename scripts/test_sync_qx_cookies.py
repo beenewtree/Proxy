@@ -83,6 +83,35 @@ const value = 1;
         self.assertEqual(parsed.hostnames, ("api.example.com",))
         self.assertEqual(parsed.rules[0].tag, "Example Cookie")
 
+    def test_script_comment_falls_back_to_classic_loon_rules(self):
+        parsed = parse_script_comment(
+            """/*
+[Script]
+http-response ^https:\\/\\/webapi\\.qmai\\.cn\\/login script-path=https://example.com/teaMilk.js, requires-body=true, timeout=60, tag=奶茶获取token
+http-request ^https:\\/\\/webapi\\.qmai\\.cn\\/sign script-path=https://example.com/teaMilk.js, timeout=60, tag=奶茶签到
+
+[MITM]
+hostname = webapi2.qmai.cn, webapi.qmai.cn
+*/
+const $ = new Env("TeaMilk");
+"""
+        )
+
+        self.assertEqual(parsed.hostnames, ("webapi2.qmai.cn", "webapi.qmai.cn"))
+        self.assertEqual(len(parsed.rules), 2)
+        self.assertEqual(parsed.rules[0].kind, "script-response-body")
+        self.assertEqual(parsed.rules[0].tag, "奶茶获取token")
+        self.assertEqual(parsed.rules[1].kind, "script-request-header")
+        self.assertEqual(parsed.rules[1].tag, "奶茶签到")
+
+    def test_platform_uses_source_default_when_path_is_unspecified(self):
+        rule = Rule("^https://example", "script-response-body", "https://gist.example/teaMilk.js", "奶茶获取token")
+        self.assertEqual(rule_platform(rule, "小程序"), "小程序")
+        self.assertEqual(
+            rule_platform(Rule("^app", "script-request-header", "https://raw.example/app/a.js", "App"), "小程序"),
+            "App",
+        )
+
     def test_hostname_wildcard_removes_covered_subdomains(self):
         self.assertEqual(
             merge_hostnames(

@@ -27,6 +27,11 @@ LOON_RULE_START = re.compile(
     r"^(?P<action>request|response)\s+if\s+\$\{url\}\s*~=\s*/", re.IGNORECASE
 )
 LOON_SCRIPT = re.compile(r"\bthen\s+script\(\"(?P<script>[^\"]+)\"\)", re.IGNORECASE)
+LOON_CLASSIC_RULE = re.compile(
+    r"^(?P<action>http-request|http-response)\s+(?P<regex>\S+)\s+(?P<params>.+?)\s*$",
+    re.IGNORECASE,
+)
+VALID_PLATFORMS = {"App", "小程序", "未注明"}
 
 
 @dataclass(frozen=True)
@@ -43,13 +48,13 @@ class ParsedSource:
     rules: tuple[Rule, ...]
 
 
-def rule_platform(rule: Rule) -> str:
+def rule_platform(rule: Rule, default_platform: str | None = None) -> str:
     script_path = urlsplit(rule.script_url).path.lower()
     if "/miniprogram/" in script_path:
         return "小程序"
     if "/app/" in script_path:
         return "App"
-    return "未注明"
+    return default_platform or "未注明"
 
 
 def _hostnames_from_lines(lines: list[str]) -> list[str]:
@@ -192,8 +197,55 @@ def _script_header_lines(text: str) -> list[str]:
     return result
 
 
+def _rule_from_loon_classic_line(line: str, fallback_tag: str) -> Rule | None:
+    match = LOON_CLASSIC_RULE.match(line.strip())
+    if not match:
+        return None
+    params = match.group("params")
+    script_match = re.search(r"\bscript-path\s*=\s*(?P<script>https?://[^,\s]+)", params, re.IGNORECASE)
+    if not script_match:
+        return None
+    requires_body = bool(
+        re.search(r"\brequires-body\s*=\s*(?:true|1)\b", params, re.IGNORECASE)
+    )
+    tag_match = re.search(r'\btag\s*=\s*(?:"(?P<qtag>[^"]+)"|(?P<tag>[^,]+))', params, re.IGNORECASE)
+    tag = ""
+    if tag_match:
+        tag = (tag_match.group("qtag") or tag_match.group("tag") or "").strip()
+    action = match.group("action").lower().split("-", 1)[1]
+    script_url = script_match.group("script").strip()
+    return Rule(
+        regex=match.group("regex").strip(),
+        kind=f"script-{action}-{'body' if requires_body else 'header'}",
+        script_url=script_url,
+        tag=tag or fallback_tag or Path(script_url.split("?", 1)[0]).stem,
+    )
+
+
+def parse_loon_classic(text: str) -> ParsedSource:
+    lines = text.splitlines()
+    rules: list[Rule] = []
+    for index, line in enumerate(lines):
+        if line.lstrip().startswith("#"):
+            continue
+        previous = index - 1
+        while previous >= 0 and not lines[previous].strip():
+            previous -= 1
+        fallback_tag = ""
+        if previous >= 0 and lines[previous].lstrip().startswith("#"):
+            fallback_tag = lines[previous].lstrip()[1:].strip()
+        rule = _rule_from_loon_classic_line(line, fallback_tag)
+        if rule:
+            rules.append(rule)
+    return ParsedSource(tuple(_hostnames_from_lines(lines)), tuple(rules))
+
+
 def parse_script_comment(text: str) -> ParsedSource:
-    return parse_qx_snippet("\n".join(_script_header_lines(text)))
+    header_text = "\n".join(_script_header_lines(text))
+    parsed = parse_qx_snippet(header_text)
+    if parsed.rules:
+        return parsed
+    return parse_loon_classic(header_text)
 
 
 def parse_source(source_type: str, text: str) -> ParsedSource:
@@ -233,6 +285,10 @@ def load_sources(path: Path = SOURCES_FILE) -> list[dict[str, object]]:
             if not isinstance(value, list) or not all(isinstance(tag, str) for tag in value):
                 raise ValueError(f"Source {source['name']!r} has an invalid {field}")
             source[field] = value
+        if "platform" in source:
+            platform = source["platform"]
+            if not isinstance(platform, str) or platform not in VALID_PLATFORMS:
+                raise ValueError(f"Source {source['name']!r} has an invalid platform {platform!r}")
     return data
 
 
@@ -302,11 +358,13 @@ def render_readme(readme: str, sources: list[dict[str, object]], rules_by_source
     services: dict[tuple[str, str], tuple[dict[str, object], set[str]]] = {}
     platform_order = {"App": 0, "小程序": 1, "未注明": 2}
     for source, rules in zip(sources, rules_by_source):
+        default_platform = source.get("platform")
+        default_platform = default_platform if isinstance(default_platform, str) else None
         for rule in rules:
             key = (rule.tag, str(source["name"]))
             if key not in services:
                 services[key] = (source, set())
-            services[key][1].add(rule_platform(rule))
+            services[key][1].add(rule_platform(rule, default_platform))
 
     index = 0
     for (tag, source_name), (source, platforms) in services.items():
@@ -361,12 +419,16 @@ def render_snippet(
     for source, rules in zip(sources, rules_by_source):
         if not rules:
             continue
+        if lines[-1] != "":
+            lines.append("")
+        default_platform = source.get("platform")
+        default_platform = default_platform if isinstance(default_platform, str) else None
         lines.append(f"# 来源：{source['name']}")
         for rule in rules:
             lines.append("")
             lines.extend(
                 [
-                    f"# [{rule_platform(rule)}] {rule.tag}",
+                    f"# [{rule_platform(rule, default_platform)}] {rule.tag}",
                     f"{rule.regex} url {rule.kind} {rule.script_url}",
                 ]
             )
