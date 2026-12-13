@@ -48,11 +48,10 @@ python3 scripts/sync_qx_cookies.py && python3 -m unittest discover -s scripts -v
 
 ## AI 代理技能（Skills）
 
-本仓库内置了面向 Antigravity 与 VS Code Copilot 的标准 Skill，可直接用自然语言驱动脚本接入：
+本仓库按标准 `.agents/skills/` 目录内置了两个工作区 Skill，切入仓库即可自动识别：
 
 ### 1. Quantumult X & 青龙统一接入（推荐）
-- **Antigravity 工作区 Skill**：[.agents/skills/qx-script-sync/SKILL.md](./.agents/skills/qx-script-sync/SKILL.md)
-- **VS Code Copilot 兼容 Skill**：[skills/qx/SKILL.md](./skills/qx/SKILL.md)（`/qx`）
+- **Skill 路径**：[.agents/skills/qx-script-sync/SKILL.md](./.agents/skills/qx-script-sync/SKILL.md)
 
 直接向 AI 发出链接或规则文本即可，例如：
 ```text
@@ -61,7 +60,7 @@ python3 scripts/sync_qx_cookies.py && python3 -m unittest discover -s scripts -v
 AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新 `quantumultx/sources.json`，重新生成 `cookies.snippet`、`qinglong-manifest.json` 与 `quantumultx/README.md`，跑完单测后直接提交推送到 `main`。
 
 ### 2. Loon 签到配置助手
-- **Skill 路径**：[skills/loon-helper/SKILL.md](./skills/loon-helper/SKILL.md)（`/loon-helper`）
+- **Skill 路径**：[.agents/skills/loon-helper/SKILL.md](./.agents/skills/loon-helper/SKILL.md)（`/loon-helper`）
 
 ```text
 /loon-helper
