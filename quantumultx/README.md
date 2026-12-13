@@ -66,3 +66,4 @@ Cookie 属于敏感凭据。请勿公开分享捕获日志、导出数据或包�
 | `cookies.snippet` | Quantumult X Cookie 抓取重写规则及所需 hostname |
 | `README.md`       | 导入和使用说明                                  |
 | `sources.json` | 外部 Cookie 规则来源配置 |
+| `qinglong-manifest.json` | 青龙自动联动清单（脚本 URL、Cookie 键与定时映射） |
