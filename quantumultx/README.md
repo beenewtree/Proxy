@@ -106,6 +106,7 @@ AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新
 | 36 | 林里 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 37 | 影视飓风 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 38 | 奶茶获取token | 小程序 | [Sliverkiss (Gist)](https://gist.githubusercontent.com/Sliverkiss/8b4f5487e0f28786c7dec9c7484dcd5e/raw/teaMilk.js) |
+| 39 | 蜜雪冰城获取token | 小程序 | [Sliverkiss (Gist)](https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js) |
 
 ## 安全提示
 

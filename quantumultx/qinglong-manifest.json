@@ -27,6 +27,29 @@
       "runtime_mode": "node",
       "source_mode": "boxjs_authoritative",
       "status": "ready"
+    },
+    {
+      "app_id": "ext.sliverkiss_mxbc",
+      "name": "蜜雪冰城 每日签到、访问雪王铺",
+      "source": "Sliverkiss (Gist)",
+      "platform": "小程序",
+      "script_rel": "qx_auto/sliverkiss_mxbc.js",
+      "cookie_url": "https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js",
+      "run_url": "https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js",
+      "cookie_keys": [
+        "mxbc_data"
+      ],
+      "aux_keys": [],
+      "tasks": [
+        {
+          "schedule": "33 9 * * *",
+          "name": "蜜雪冰城 每日签到、访问雪王铺"
+        }
+      ],
+      "cron_source": "auto_staggered",
+      "runtime_mode": "node",
+      "source_mode": "boxjs_authoritative",
+      "status": "ready"
     }
   ]
 }
