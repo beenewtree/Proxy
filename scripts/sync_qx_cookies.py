@@ -20,7 +20,12 @@ SOURCES_FILE = ROOT / "quantumultx" / "sources.json"
 SNIPPET_FILE = ROOT / "quantumultx" / "cookies.snippet"
 README_FILE = ROOT / "quantumultx" / "README.md"
 MANIFEST_FILE = ROOT / "quantumultx" / "qinglong-manifest.json"
+BOXJS_FILE = ROOT / "quantumultx" / "boxjs.json"
 DEFAULT_REPO_RAW_BASE = "https://raw.githubusercontent.com/beenewtree/Proxy/main"
+BOXJS_DEFAULT_ICONS = [
+    "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/box.png",
+    "https://raw.githubusercontent.com/Orz-3/mini/master/Color/box.png",
+]
 SUPPORTED_TYPES = {"loon_lpx", "qx_snippet", "script_comment"}
 VALID_PLATFORMS = {"App", "小程序", "未注明"}
 VALID_SOURCE_MODES = {"boxjs_authoritative", "boxjs_if_present_else_ql_env"}
@@ -437,6 +442,12 @@ def load_sources(path: Path = SOURCES_FILE, root: Path = ROOT) -> list[dict[str,
                 raise ValueError(f"Source {source_name!r} has an invalid run_url")
             if not is_http_url(run_url):
                 resolve_local_path(run_url, root=root)
+        if "boxjs_url" in source:
+            boxjs_url = source["boxjs_url"]
+            if not isinstance(boxjs_url, str) or not boxjs_url.strip():
+                raise ValueError(f"Source {source_name!r} has an invalid boxjs_url")
+            if not is_http_url(boxjs_url):
+                resolve_local_path(boxjs_url, root=root)
         for field in ("app_id", "task_name"):
             if field in source:
                 val = source[field]
@@ -860,6 +871,113 @@ def render_manifest(manifest: dict[str, object]) -> str:
     return json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
 
 
+def _source_repo_url(name: str, fallback_url: str) -> str:
+    if re.fullmatch(r"[\w.-]+/[\w.-]+", name):
+        return f"https://github.com/{name}"
+    return resolve_public_url(fallback_url)
+
+
+def build_boxjs_subscription(
+    sources: list[dict[str, object]],
+    manifest: dict[str, object],
+    fetcher: Callable[[str], str] = fetch_source,
+) -> dict[str, object]:
+    """Merge upstream BoxJS subscriptions (`boxjs_url`) with auto-generated entries from `manifest`."""
+    apps: list[dict[str, object]] = []
+    seen_ids: set[str] = set()
+
+    for source in sources:
+        if not source.get("enabled", True):
+            continue
+        boxjs_url = source.get("boxjs_url")
+        if not isinstance(boxjs_url, str) or not boxjs_url.strip():
+            continue
+        source_name = str(source["name"])
+        try:
+            raw_text = fetcher(boxjs_url.strip())
+            parsed = json.loads(raw_text)
+        except (URLError, TimeoutError, OSError, json.JSONDecodeError) as error:
+            raise RuntimeError(
+                f"Unable to fetch BoxJS subscription for {source_name!r} ({boxjs_url}): {error}"
+            ) from error
+        upstream_apps = parsed.get("apps") if isinstance(parsed, dict) else None
+        if not isinstance(upstream_apps, list):
+            raise ValueError(f"BoxJS subscription for {source_name!r} has no valid 'apps' list")
+        for app in upstream_apps:
+            if not isinstance(app, dict):
+                continue
+            app_id = str(app.get("id") or "").strip()
+            if not app_id or app_id in seen_ids:
+                continue
+            seen_ids.add(app_id)
+            apps.append(app)
+
+    manifest_apps = manifest.get("apps")
+    if isinstance(manifest_apps, list):
+        for entry in manifest_apps:
+            if not isinstance(entry, dict):
+                continue
+            app_id = str(entry.get("app_id") or "").strip()
+            if not app_id or app_id in seen_ids:
+                continue
+            cookie_keys = [str(k).strip() for k in (entry.get("cookie_keys") or []) if str(k).strip()]
+            aux_keys = [str(k).strip() for k in (entry.get("aux_keys") or []) if str(k).strip()]
+            all_keys = list(dict.fromkeys(cookie_keys + aux_keys))
+            if not all_keys:
+                continue
+            settings: list[dict[str, object]] = []
+            for key in cookie_keys:
+                settings.append(
+                    {
+                        "id": key,
+                        "name": key,
+                        "val": "",
+                        "type": "textarea",
+                        "autoGrow": True,
+                        "rows": 3,
+                        "desc": "自动抓取的 Cookie / Token（留空保存并同步 Gist 可在青龙停用该任务）",
+                    }
+                )
+            for key in aux_keys:
+                settings.append(
+                    {
+                        "id": key,
+                        "name": key,
+                        "val": False,
+                        "type": "boolean",
+                        "desc": "脚本辅助开关（自动从源码识别）",
+                    }
+                )
+            source_name = str(entry.get("source") or "").strip()
+            run_url = str(entry.get("run_url") or entry.get("cookie_url") or "").strip()
+            seen_ids.add(app_id)
+            apps.append(
+                {
+                    "id": app_id,
+                    "name": str(entry.get("name") or app_id),
+                    "keys": all_keys,
+                    "settings": settings,
+                    "author": source_name,
+                    "repo": _source_repo_url(source_name, run_url),
+                    "script": run_url,
+                    "icons": list(BOXJS_DEFAULT_ICONS),
+                }
+            )
+
+    return {
+        "id": "beenewtree.proxy.boxjs",
+        "name": "Proxy 聚合订阅",
+        "author": "@beenewtree",
+        "icon": "https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-boxjs.png",
+        "repo": "https://github.com/beenewtree/Proxy",
+        "apps": apps,
+    }
+
+
+def render_boxjs(subscription: dict[str, object]) -> str:
+    return json.dumps(subscription, ensure_ascii=False, indent=2) + "\n"
+
+
 def _source_repo_link(name: str, source_url: str) -> str:
     if re.fullmatch(r"[\w.-]+/[\w.-]+", name):
         url = f"https://github.com/{name}"
@@ -920,6 +1038,12 @@ def render_readme(readme: str, sources: list[dict[str, object]], rules_by_source
         file_table = (
             file_table.rstrip()
             + "\n| `qinglong-manifest.json` | 青龙自动联动清单（脚本 URL、Cookie 键与定时映射） |"
+        )
+        modified_table = True
+    if "`boxjs.json`" not in file_table:
+        file_table = (
+            file_table.rstrip()
+            + "\n| `boxjs.json` | BoxJS 聚合应用订阅（合并上游订阅与扩展脚本 Cookie 键） |"
         )
         modified_table = True
     if modified_table:
@@ -991,9 +1115,11 @@ def synchronize() -> None:
     snippet = render_snippet(active_sources, parsed_sources, rules_by_source)
     readme = render_readme(README_FILE.read_text(encoding="utf-8"), active_sources, rules_by_source)
     manifest = build_qinglong_manifest(active_sources, rules_by_source, source_texts)
+    boxjs = build_boxjs_subscription(active_sources, manifest)
     write_if_changed(SNIPPET_FILE, snippet)
     write_if_changed(README_FILE, readme)
     write_if_changed(MANIFEST_FILE, render_manifest(manifest))
+    write_if_changed(BOXJS_FILE, render_boxjs(boxjs))
 
 
 def main() -> int:

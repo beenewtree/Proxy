@@ -12,12 +12,13 @@ description: >-
 
 本技能用于在本仓库中以 `quantumultx/sources.json` 为唯一事实来源，自动化维护：
 - `quantumultx/cookies.snippet`（供 Quantumult X 订阅抓取 Cookie）
+- `quantumultx/boxjs.json`（供 BoxJS 聚合订阅，自动合并上游订阅与扩展脚本的 Cookie 键）
 - `quantumultx/qinglong-manifest.json`（供青龙面板自动拉取脚本、映射环境变量并创建定时任务）
 - `quantumultx/README.md`（自动生成支持列表）
 
 ## 核心规则
 
-1. **禁止手工编辑产物文件**：不要直接修改 `quantumultx/cookies.snippet` 或 `quantumultx/qinglong-manifest.json`，所有变更必须通过 `quantumultx/sources.json` + `python3 scripts/sync_qx_cookies.py` 生成。
+1. **禁止手工编辑产物文件**：不要直接修改 `quantumultx/cookies.snippet`、`quantumultx/boxjs.json` 或 `quantumultx/qinglong-manifest.json`，所有变更必须通过 `quantumultx/sources.json` + `python3 scripts/sync_qx_cookies.py` 生成。
 2. **安全与脱敏红线**：本仓库为公开仓库，严禁提交任何真实 Cookie、Token、密钥、个人隐私信息或本机私有路径。
 3. **测试先行与直接推主分支**：每次改动必须通过 `scripts/sync_qx_cookies.py` 与 `unittest` 校验后再提交，校验通过后可直接 commit & push 到 `main`（禁止 `force push`）。
 
@@ -50,7 +51,7 @@ description: >-
 ### 3. 提交并推送至 `main`
 清理 `scripts/__pycache__` 后提交推送：
 ```bash
-rm -rf scripts/__pycache__ && git add quantumultx/sources.json quantumultx/cookies.snippet quantumultx/README.md quantumultx/qinglong-manifest.json && git commit -m "Add <script-name> to QX cookies and QingLong manifest" && git push origin main
+rm -rf scripts/__pycache__ && git add quantumultx/sources.json quantumultx/cookies.snippet quantumultx/boxjs.json quantumultx/README.md quantumultx/qinglong-manifest.json && git commit -m "Add <script-name> to QX cookies and QingLong manifest" && git push origin main
 ```
 
 ### 4. 汇报结果

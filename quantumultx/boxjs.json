@@ -1,0 +1,2042 @@
+{
+  "id": "beenewtree.proxy.boxjs",
+  "name": "Proxy 聚合订阅",
+  "author": "@beenewtree",
+  "icon": "https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/paperclip-boxjs.png",
+  "repo": "https://github.com/beenewtree/Proxy",
+  "apps": [
+    {
+      "id": "paperclip.ppmt",
+      "name": "泡泡玛特",
+      "keys": [
+        "ppmt_data",
+        "ppmt_clear",
+        "is_debug"
+      ],
+      "settings": [
+        {
+          "id": "ppmt_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "is_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后会打印详细请求/响应日志"
+        }
+      ],
+      "author": "@Sliverkiss, 修复 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/ppmt",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/ppmt/ppmt.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/popmart.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/popmart.png"
+      ]
+    },
+    {
+      "id": "paperclip.tuhu",
+      "name": "途虎养车",
+      "keys": [
+        "tuhu_token",
+        "tuhu_blackbox",
+        "tuhu_clear"
+      ],
+      "settings": [
+        {
+          "id": "tuhu_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        }
+      ],
+      "author": "@FoKit, blackBox @Sliverkiss, 适配 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/tuhu",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/tuhu/tuhu.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tuhu.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tuhu.png"
+      ]
+    },
+    {
+      "id": "paperclip.haidilao",
+      "name": "海底捞",
+      "keys": [
+        "hdl_data",
+        "hdl_clear",
+        "bark_key",
+        "is_debug"
+      ],
+      "settings": [
+        {
+          "id": "hdl_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        }
+      ],
+      "author": "@Sliverkiss, 修复 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/haidilao",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/haidilao/haidilao.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/haidilao.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/haidilao.png"
+      ]
+    },
+    {
+      "id": "paperclip.huisheng",
+      "name": "惠省红包墙",
+      "keys": [
+        "huisheng_headers",
+        "huisheng_list_body",
+        "huisheng_delete_cookie",
+        "huisheng_request_time",
+        "huisheng_debug"
+      ],
+      "settings": [
+        {
+          "id": "huisheng_delete_cookie",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次会清空所有已抓的 Cookie，完成后会自动复位为关闭"
+        },
+        {
+          "id": "huisheng_request_time",
+          "name": "请求间隔(ms)",
+          "val": "500",
+          "type": "text",
+          "placeholder": "500",
+          "desc": "列表和领取接口之间的等待毫秒数"
+        },
+        {
+          "id": "huisheng_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 list/grant 请求体和响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/huisheng",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/huisheng/huisheng.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/huisheng/huisheng.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/huisheng/huisheng.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/huisheng.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/huisheng.png"
+      ]
+    },
+    {
+      "id": "paperclip.miniso",
+      "name": "名创优品",
+      "keys": [
+        "miniso_data",
+        "miniso_clear",
+        "mc_debug"
+      ],
+      "settings": [
+        {
+          "id": "miniso_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "mc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印详细请求/响应日志"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/miniso",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/miniso/miniso.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/miniso.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/miniso.png"
+      ]
+    },
+    {
+      "id": "paperclip.longde",
+      "name": "龙德广场",
+      "keys": [
+        "longde_token",
+        "longde_clear"
+      ],
+      "settings": [
+        {
+          "id": "longde_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/longde",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/longde/longde.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/longde.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/longde.png"
+      ]
+    },
+    {
+      "id": "paperclip.bhg",
+      "name": "北京华联",
+      "keys": [
+        "bhg_token",
+        "bhg_mallid",
+        "bhg_clear",
+        "bhg_debug"
+      ],
+      "settings": [
+        {
+          "id": "bhg_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "bhg_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到 / 状态接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/bhg",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/bhg/bhg.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/bhg.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/bhg.png"
+      ]
+    },
+    {
+      "id": "paperclip.weibotalk",
+      "name": "微博超话",
+      "keys": [
+        "evil_tokenurl",
+        "evil_tokenheaders",
+        "evil_tokenbody",
+        "evil_tokencheckinurl",
+        "evil_tokencheckinheaders",
+        "wb_delete_cookie",
+        "wb_msg_max_num",
+        "wb_request_time"
+      ],
+      "settings": [
+        {
+          "id": "wb_delete_cookie",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次会清空所有已抓的 Cookie，完成后会自动复位为关闭"
+        },
+        {
+          "id": "wb_msg_max_num",
+          "name": "单条通知最大数量",
+          "val": "30",
+          "type": "text",
+          "placeholder": "30",
+          "desc": "单条通知显示的超话数量"
+        },
+        {
+          "id": "wb_request_time",
+          "name": "请求间隔(ms)",
+          "val": "700",
+          "type": "text",
+          "placeholder": "700",
+          "desc": "关注超话多时建议调到 1000+"
+        }
+      ],
+      "author": "@Evilbutcher / @toulanboy, 适配 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/weibotalk",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/weibotalk/weibotalk.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/weibotalk/weibotalk.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/weibotalk/weibotalk.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/weibo.png"
+      ]
+    },
+    {
+      "id": "paperclip.mihoyo",
+      "name": "米游社",
+      "keys": [
+        "mhy_stoken_cookie",
+        "mhy_game_roles",
+        "mhy_web_cookie",
+        "mhy_web_headers",
+        "mhy_delete_cookie",
+        "mhy_games",
+        "mhy_req_interval"
+      ],
+      "settings": [
+        {
+          "id": "mhy_delete_cookie",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次会清空所有已抓的 Cookie，完成后会自动复位为关闭"
+        },
+        {
+          "id": "mhy_games",
+          "name": "签到游戏过滤",
+          "val": "",
+          "type": "text",
+          "placeholder": "留空 = 全部游戏",
+          "desc": "逗号分隔: hk4e_cn(原神) hkrpg_cn(星穹铁道) nap_cn(绝区零) bh3_cn(崩坏3) bh2_cn(崩坏学园2) nxx_cn(未定事件簿)"
+        },
+        {
+          "id": "mhy_req_interval",
+          "name": "游戏签到间隔(ms)",
+          "val": "2000",
+          "type": "text",
+          "placeholder": "2000",
+          "desc": "两个游戏签到之间的等待毫秒数"
+        }
+      ],
+      "author": "@MaYIHEI (业务参考 @kayanouriko / @daye99 / @Womsxd)",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/mihoyo",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mihoyo/mihoyo.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mihoyo/mihoyo.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mihoyo/mihoyo.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mihoyo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mihoyo.png"
+      ]
+    },
+    {
+      "id": "paperclip.tenvideo",
+      "name": "腾讯视频",
+      "keys": [
+        "tenvideo_cookie",
+        "tenvideo_clear",
+        "tenvideo_debug"
+      ],
+      "settings": [
+        {
+          "id": "tenvideo_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "tenvideo_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 Account/Refresh 与签到响应"
+        }
+      ],
+      "author": "@WowYiJiu, 精简 + 适配新接口 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/tenvideo",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/tenvideo/tenvideo.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tenvideo.png"
+      ]
+    },
+    {
+      "id": "paperclip.newmixc",
+      "name": "一点万象",
+      "keys": [
+        "newmixc_data",
+        "newmixc_clear",
+        "newmixc_debug"
+      ],
+      "settings": [
+        {
+          "id": "newmixc_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "newmixc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/newmixc",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/newmixc/newmixc.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/newmixc/newmixc.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/newmixc/newmixc.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/newmixc.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/newmixc.png"
+      ]
+    },
+    {
+      "id": "paperclip.lhtj",
+      "name": "龙湖天街",
+      "keys": [
+        "lhtj_headers",
+        "lhtj_clear"
+      ],
+      "settings": [
+        {
+          "id": "lhtj_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/lhtj",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/lhtj/lhtj.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/lhtj.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/lhtj.png"
+      ]
+    },
+    {
+      "id": "paperclip.lhtj_app",
+      "name": "龙湖天街 App",
+      "keys": [
+        "lhtj_app_data",
+        "lhtj_app_clear",
+        "lhtj_app_done",
+        "lhtj_app_target",
+        "lhtj_app_random",
+        "lhtj_app_window",
+        "lhtj_app_lottery",
+        "lhtj_app_debug"
+      ],
+      "settings": [
+        {
+          "id": "lhtj_app_random",
+          "name": "随机签到时间",
+          "val": true,
+          "type": "boolean",
+          "desc": "开启后每天在时段内随机摇一个签到时间(需配密集 cron，如 */19 8-10 * * *)；关闭则 cron 命中即签"
+        },
+        {
+          "id": "lhtj_app_window",
+          "name": "随机时段(小时)",
+          "val": "8-10",
+          "type": "text",
+          "placeholder": "8-10",
+          "desc": "随机签到的时段，仅在「随机签到时间」开启时生效"
+        },
+        {
+          "id": "lhtj_app_lottery",
+          "name": "自动抽奖",
+          "val": true,
+          "type": "boolean",
+          "desc": "签到后自动领抽奖次数并抽到次数耗尽(随机珑珠，含大奖)"
+        },
+        {
+          "id": "lhtj_app_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "lhtj_app_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到/抽奖各接口的请求与响应日志"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/lhtj",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/lhtj/lhtj.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/lhtj.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/lhtj.png"
+      ]
+    },
+    {
+      "id": "paperclip.wanda",
+      "name": "万达电影",
+      "keys": [
+        "wanda_data",
+        "wanda_clear",
+        "wanda_debug"
+      ],
+      "settings": [
+        {
+          "id": "wanda_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "wanda_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 ts/check 与签到响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/wanda",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/wanda/wanda.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/wanda/wanda.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/wanda/wanda.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wanda.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wanda.png"
+      ]
+    },
+    {
+      "id": "paperclip.qqmusic",
+      "name": "QQ音乐",
+      "keys": [
+        "qqmusic_data",
+        "qqmusic_run_state",
+        "qqmusic_clear",
+        "qqmusic_task_favorite",
+        "qqmusic_task_activity",
+        "qqmusic_debug"
+      ],
+      "settings": [
+        {
+          "id": "qqmusic_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "qqmusic_task_favorite",
+          "name": "收藏任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "临时收藏歌曲、歌单、有声书并关注歌手，领取任务金币后自动恢复原状态"
+        },
+        {
+          "id": "qqmusic_task_activity",
+          "name": "附属活动任务",
+          "val": "true",
+          "type": "selects",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ],
+          "desc": "执行金币抽奖签到、使用剩余抽奖次数、红包雨、浮动宝箱和可直接上报的活动任务（含种摇钱树领免费绿钻任务卡）"
+        },
+        {
+          "id": "qqmusic_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印续期、签到与每日任务诊断日志，不输出 Cookie"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/qqmusic",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/qqmusic/qqmusic.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/qqmusic/qqmusic.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/qqmusic/qqmusic.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/qqmusic.png"
+      ]
+    },
+    {
+      "id": "paperclip.wedome",
+      "name": "味多美",
+      "keys": [
+        "wedome_openid",
+        "wedome_clear",
+        "wedome_debug"
+      ],
+      "settings": [
+        {
+          "id": "wedome_openid",
+          "name": "公众号 openid",
+          "val": "",
+          "type": "text",
+          "placeholder": "进小程序自动抓，或手填",
+          "desc": "味多美公众号 openid(永久固定)；留空则靠抓取自动写入"
+        },
+        {
+          "id": "wedome_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 openid，完成后自动复位为关闭；之后重进小程序「我的」页重新抓取"
+        },
+        {
+          "id": "wedome_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印 loginByOpenid / 签到响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/wedome",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/wedome/wedome.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wedome.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wedome.png"
+      ]
+    },
+    {
+      "id": "paperclip.mishop",
+      "name": "小米商城",
+      "keys": [
+        "mishop_data",
+        "mishop_clear",
+        "mishop_debug"
+      ],
+      "settings": [
+        {
+          "id": "mishop_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "mishop_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/mishop",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mishop/mishop.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mishop/mishop.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/mishop/mishop.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png"
+      ]
+    },
+    {
+      "id": "paperclip.youpin",
+      "name": "小米有品",
+      "keys": [
+        "youpin_data",
+        "youpin_clear",
+        "youpin_debug"
+      ],
+      "settings": [
+        {
+          "id": "youpin_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "youpin_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/youpin",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/youpin/youpin.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youpin.png"
+      ]
+    },
+    {
+      "id": "paperclip.tingtingfm",
+      "name": "听听FM",
+      "keys": [
+        "tingtingfm_data",
+        "tingtingfm_clear",
+        "tingtingfm_debug"
+      ],
+      "settings": [
+        {
+          "id": "tingtingfm_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "tingtingfm_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印换 token / 签到请求与响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/tingtingfm",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/tingtingfm/tingtingfm.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tingtingfm.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/tingtingfm.png"
+      ]
+    },
+    {
+      "id": "paperclip.camscanner",
+      "name": "扫描全能王",
+      "keys": [
+        "camscanner_data",
+        "camscanner_clear",
+        "camscanner_debug"
+      ],
+      "settings": [
+        {
+          "id": "camscanner_data",
+          "name": "Cookie(Token)",
+          "val": "",
+          "type": "text",
+          "placeholder": "进 APP 自动抓，或手填",
+          "desc": "扫描全能王登录 Token(抓 get_user_attribute 自动写入);清空此项即等于清除 Cookie"
+        },
+        {
+          "id": "camscanner_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后运行一次会清空已抓 Token 并自动复位为关闭;之后重进 APP 重新抓取"
+        },
+        {
+          "id": "camscanner_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印取码/抽奖接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/camscanner",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/camscanner/camscanner.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/camscanner.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/camscanner.png"
+      ]
+    },
+    {
+      "id": "paperclip.wps",
+      "name": "WPS",
+      "keys": [
+        "wps_accounts",
+        "wps_sid",
+        "wps_clear",
+        "wps_task_hot",
+        "wps_task_trial",
+        "wps_task_signin",
+        "wps_task_fragment",
+        "wps_task_lottery",
+        "wps_task_clockin",
+        "wps_debug"
+      ],
+      "settings": [
+        {
+          "id": "wps_accounts",
+          "name": "已保存账号",
+          "val": "",
+          "type": "textarea",
+          "placeholder": "进活动页自动抓，每个账号一条",
+          "desc": "多账号列表，切换账号后各进一次活动页自动追加;同一账号重抓会覆盖"
+        },
+        {
+          "id": "wps_sid",
+          "name": "手填 Cookie(wps_sid)",
+          "val": "",
+          "type": "text",
+          "placeholder": "一般留空",
+          "desc": "手填一个 wps_sid，下次运行自动加进账号列表并清空本栏"
+        },
+        {
+          "id": "wps_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后运行一次会清空全部已抓账号并自动复位为关闭;之后重新抓取"
+        },
+        {
+          "id": "wps_task_hot",
+          "name": "限量爆款",
+          "type": "selects",
+          "desc": "福利中心限量爆款领取(每天 1 次，库存少放最前)",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_task_trial",
+          "name": "会员试用",
+          "type": "selects",
+          "desc": "会员免费试用瓜分，三档(7天/月卡/3个月卡)全部申领，次日开奖",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_task_signin",
+          "name": "每日签到",
+          "type": "selects",
+          "desc": "任务中心每日签到，积分 +1",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_task_fragment",
+          "name": "打卡领会员",
+          "type": "selects",
+          "desc": "福利中心连续打卡领会员",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_task_lottery",
+          "name": "天天抽奖",
+          "type": "selects",
+          "desc": "福利中心每日 1 次抽奖",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_task_clockin",
+          "name": "小程序打卡",
+          "type": "selects",
+          "desc": "WPS 小程序每日打卡，抽 PDF/图片权益包等",
+          "val": "true",
+          "items": [
+            {
+              "key": "true",
+              "label": "开启"
+            },
+            {
+              "key": "false",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "id": "wps_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印各任务接口原始响应(平时只看任务汇总)"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/wps",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/wps/wps.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wps.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/wps.png"
+      ]
+    },
+    {
+      "id": "paperclip.sgcc",
+      "name": "网上国网",
+      "keys": [
+        "sgcc_phone",
+        "sgcc_password",
+        "sgcc_sms",
+        "sgcc_session",
+        "sgcc_device",
+        "sgcc_sms_pending",
+        "sgcc_clear",
+        "sgcc_debug"
+      ],
+      "settings": [
+        {
+          "id": "sgcc_phone",
+          "name": "手机号",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录手机号",
+          "desc": "脚本用手机号 + 密码按 App 方式登录，凭证到期自动重新登录；Loon 插件设置里填了的话以插件为准"
+        },
+        {
+          "id": "sgcc_password",
+          "name": "密码",
+          "val": "",
+          "type": "text",
+          "placeholder": "网上国网登录密码",
+          "desc": "没设过密码的先在 App 里设置；不要分享含账号密码的 BoxJS 备份"
+        },
+        {
+          "id": "sgcc_sms",
+          "name": "短信验证码",
+          "val": "",
+          "type": "text",
+          "placeholder": "6 位验证码",
+          "desc": "首次登录提示新设备验证时，把收到的验证码填这里再手动运行一次签到脚本；登录成功后自动清空"
+        },
+        {
+          "id": "sgcc_clear",
+          "name": "清除登录凭证",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空登录凭证与模拟设备（账号密码保留），完成后自动复位为关闭；下次运行重新登录"
+        },
+        {
+          "id": "sgcc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印每次签到的请求/响应日志"
+        }
+      ],
+      "author": "@脑瓜, @stevenjoezhang, 移植 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/sgcc",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sgcc/sgcc.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sgcc.png"
+      ]
+    },
+    {
+      "id": "paperclip.dreame",
+      "name": "追觅",
+      "keys": [
+        "dreame_data",
+        "dreame_clear",
+        "dreame_debug"
+      ],
+      "settings": [
+        {
+          "id": "dreame_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开后，运行下一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭，之后重新抓取"
+        },
+        {
+          "id": "dreame_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到 / 状态接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/dreame",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/dreame/dreame.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/dreame.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/dreame.png"
+      ]
+    },
+    {
+      "id": "paperclip.linghu",
+      "name": "灵狐灵购",
+      "keys": [
+        "linghu_data",
+        "linghu_clear",
+        "linghu_debug"
+      ],
+      "settings": [
+        {
+          "id": "linghu_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开后，运行下一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭，之后重新抓取"
+        },
+        {
+          "id": "linghu_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到 / 状态接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/linghu",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/linghu/linghu.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/linghu.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/linghu.png"
+      ]
+    },
+    {
+      "id": "paperclip.nodeseek",
+      "name": "NodeSeek",
+      "keys": [
+        "nodeseek_cookie",
+        "nodeseek_ua",
+        "nodeseek_random"
+      ],
+      "settings": [
+        {
+          "id": "nodeseek_random",
+          "name": "随机鸡腿",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "固定"
+            },
+            {
+              "key": "true",
+              "label": "随机"
+            }
+          ],
+          "desc": "签到奖励模式：固定 = 每次 +5 鸡腿；随机 = 1-10 随机"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/nodeseek",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/nodeseek/nodeseek.js",
+      "scripts": [
+        {
+          "name": "主签到",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/nodeseek/nodeseek.js"
+        },
+        {
+          "name": "抓 Cookie",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/nodeseek/nodeseek.cookie.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/nodeseek.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/nodeseek.png"
+      ]
+    },
+    {
+      "id": "paperclip.baidunetdisk",
+      "name": "百度网盘",
+      "keys": [
+        "baidunetdisk_data",
+        "baidunetdisk_track",
+        "baidunetdisk_clear",
+        "baidunetdisk_debug"
+      ],
+      "settings": [
+        {
+          "id": "baidunetdisk_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开后，运行下一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭，之后重新抓取"
+        },
+        {
+          "id": "baidunetdisk_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到 / 状态接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/baidunetdisk",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/baidunetdisk/baidunetdisk.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/baidunetdisk.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/baidunetdisk.png"
+      ]
+    },
+    {
+      "id": "paperclip.laifen",
+      "name": "徕芬",
+      "keys": [
+        "laifen_data",
+        "laifen_clear",
+        "laifen_debug"
+      ],
+      "settings": [
+        {
+          "id": "laifen_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "laifen_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/laifen",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/laifen/laifen.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/laifen.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/laifen.png"
+      ]
+    },
+    {
+      "id": "paperclip.sfexpress",
+      "name": "顺丰速运",
+      "keys": [
+        "sfexpress_data",
+        "sfexpress_clear",
+        "sfexpress_debug"
+      ],
+      "settings": [
+        {
+          "id": "sfexpress_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "sfexpress_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/sfexpress",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/sfexpress/sfexpress.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sfexpress.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/sfexpress.png"
+      ]
+    },
+    {
+      "id": "paperclip.netease",
+      "name": "网易云",
+      "keys": [
+        "netease_cookie",
+        "netease_clear",
+        "netease_debug"
+      ],
+      "settings": [
+        {
+          "id": "netease_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "netease_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/netease",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/netease/netease.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/netease.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/netease.png"
+      ]
+    },
+    {
+      "id": "paperclip.amap",
+      "name": "高德地图",
+      "keys": [
+        "amap_cookie",
+        "amap_replay",
+        "amap_clear",
+        "amap_debug"
+      ],
+      "settings": [
+        {
+          "id": "amap_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "amap_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/amap",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/amap/amap.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/amap.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/amap.png"
+      ]
+    },
+    {
+      "id": "paperclip.hellobike",
+      "name": "哈啰",
+      "keys": [
+        "hellobike_token",
+        "hellobike_state",
+        "hellobike_clear",
+        "hellobike_debug"
+      ],
+      "settings": [
+        {
+          "id": "hellobike_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "hellobike_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/hellobike",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/hellobike/hellobike.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/hellobike.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/hellobike.png"
+      ]
+    },
+    {
+      "id": "paperclip.ikang",
+      "name": "爱康",
+      "keys": [
+        "ikang_token",
+        "ikang_clear",
+        "ikang_debug"
+      ],
+      "settings": [
+        {
+          "id": "ikang_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "ikang_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/ikang",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/ikang/ikang.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/ikang.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/ikang.png"
+      ]
+    },
+    {
+      "id": "paperclip.smzdm",
+      "name": "什么值得买",
+      "keys": [
+        "smzdm_cookie",
+        "smzdm_clear",
+        "smzdm_debug"
+      ],
+      "settings": [
+        {
+          "id": "smzdm_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "smzdm_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/smzdm",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/smzdm/smzdm.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/smzdm.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/smzdm.png"
+      ]
+    },
+    {
+      "id": "paperclip.youzan",
+      "name": "影视飓风",
+      "keys": [
+        "youzan_data",
+        "youzan_clear",
+        "youzan_debug"
+      ],
+      "settings": [
+        {
+          "id": "youzan_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "youzan_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/youzan",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/youzan/youzan.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youzan.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/youzan.png"
+      ]
+    },
+    {
+      "id": "paperclip.cmcc",
+      "name": "中国移动",
+      "keys": [
+        "cmcc_login",
+        "cmcc_score",
+        "cmcc_constid",
+        "cmcc_status",
+        "cmcc_clear",
+        "cmcc_debug"
+      ],
+      "settings": [
+        {
+          "id": "cmcc_clear",
+          "name": "清除登录凭证",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的登录凭证，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "cmcc_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印续登与查积分的服务器返回"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/cmcc",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/cmcc/cmcc.js",
+      "scripts": [
+        {
+          "name": "续登查积分 / 抓取",
+          "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/cmcc/cmcc.js"
+        }
+      ],
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/cmcc.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/cmcc.png"
+      ]
+    },
+    {
+      "id": "paperclip.unicom",
+      "name": "中国联通",
+      "keys": [
+        "unicom_login",
+        "unicom_clear",
+        "unicom_debug"
+      ],
+      "settings": [
+        {
+          "id": "unicom_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "unicom_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/unicom",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/unicom/unicom.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/unicom.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/unicom.png"
+      ]
+    },
+    {
+      "id": "paperclip.linli",
+      "name": "林里",
+      "keys": [
+        "linli_data",
+        "linli_clear",
+        "linli_debug"
+      ],
+      "settings": [
+        {
+          "id": "linli_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开后，运行下一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭，之后重新抓取"
+        },
+        {
+          "id": "linli_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到、商品和兑换接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/miniprogram/linli",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/miniprogram/linli/linli.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/linli.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/linli.png"
+      ]
+    },
+    {
+      "id": "paperclip.milottery",
+      "name": "小米抽奖",
+      "keys": [
+        "milottery_data",
+        "milottery_clear",
+        "milottery_debug"
+      ],
+      "settings": [
+        {
+          "id": "milottery_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后运行一次脚本会清空已抓的 Cookie 与活动配置，完成后自动复位"
+        },
+        {
+          "id": "milottery_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印接口诊断日志，不输出 Cookie"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/milottery",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/milottery/milottery.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/mishop.png"
+      ]
+    },
+    {
+      "id": "paperclip.pan1",
+      "name": "123社区",
+      "keys": [
+        "pan1_data",
+        "pan1_clear",
+        "pan1_debug"
+      ],
+      "settings": [
+        {
+          "id": "pan1_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后运行一次脚本会清空已抓的 Cookie，完成后自动复位"
+        },
+        {
+          "id": "pan1_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到响应和诊断日志，不输出 Cookie"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/pan1",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/pan1/pan1.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/pan1.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/pan1.png"
+      ]
+    },
+    {
+      "id": "paperclip.agentrouter",
+      "name": "AgentRouter",
+      "keys": [
+        "agentrouter_username",
+        "agentrouter_password",
+        "agentrouter_clear",
+        "agentrouter_debug"
+      ],
+      "settings": [
+        {
+          "id": "agentrouter_username",
+          "name": "账号",
+          "val": "",
+          "type": "text",
+          "placeholder": "网站账号或邮箱",
+          "desc": "网站账号或邮箱；Loon 单独插件里填了的话以插件为准，签到合集读这里"
+        },
+        {
+          "id": "agentrouter_password",
+          "name": "密码",
+          "val": "",
+          "type": "text",
+          "placeholder": "网站登录密码",
+          "desc": "单独填写密码，首尾空格会保留；不要分享含账号密码的 BoxJS 备份"
+        },
+        {
+          "id": "agentrouter_clear",
+          "name": "清除账号信息",
+          "val": false,
+          "type": "boolean",
+          "desc": "开启后运行一次脚本会清空账号密码并自动关闭，不发起签到"
+        },
+        {
+          "id": "agentrouter_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "仅打印 HTTP 状态和签到判定，不打印账号密码、Cookie 或完整响应"
+        }
+      ],
+      "author": "@773075692, 移植 @MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/agentrouter",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/agentrouter.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/icon.png",
+        "https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/agentrouter/icon.png"
+      ]
+    },
+    {
+      "id": "paperclip.heybox",
+      "name": "小黑盒",
+      "keys": [
+        "heybox_data",
+        "heybox_clear",
+        "heybox_debug",
+        "heybox_status"
+      ],
+      "settings": [
+        {
+          "id": "heybox_clear",
+          "name": "清除 Cookie",
+          "val": false,
+          "type": "boolean",
+          "desc": "设为开启后，运行一次签到脚本会清空已抓的 Cookie，完成后自动复位为关闭；之后重新抓取"
+        },
+        {
+          "id": "heybox_debug",
+          "name": "调试模式",
+          "val": "false",
+          "type": "selects",
+          "items": [
+            {
+              "key": "false",
+              "label": "关闭"
+            },
+            {
+              "key": "true",
+              "label": "开启"
+            }
+          ],
+          "desc": "开启后打印签到接口原始响应"
+        }
+      ],
+      "author": "@MaYIHEI",
+      "repo": "https://github.com/MaYIHEI/paperclip/tree/main/app/heybox",
+      "script": "https://raw.githubusercontent.com/MaYIHEI/paperclip/main/app/heybox/heybox.js",
+      "icons": [
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/heybox.png",
+        "https://raw.githubusercontent.com/MaYIHEI/pin/main/app/heybox.png"
+      ]
+    },
+    {
+      "id": "ext.sliverkiss_mxbc",
+      "name": "蜜雪冰城 每日签到、访问雪王铺",
+      "keys": [
+        "mxbc_data"
+      ],
+      "settings": [
+        {
+          "id": "mxbc_data",
+          "name": "mxbc_data",
+          "val": "",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 3,
+          "desc": "自动抓取的 Cookie / Token（留空保存并同步 Gist 可在青龙停用该任务）"
+        }
+      ],
+      "author": "Sliverkiss (Gist)",
+      "repo": "https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js",
+      "script": "https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/box.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/box.png"
+      ]
+    }
+  ]
+}

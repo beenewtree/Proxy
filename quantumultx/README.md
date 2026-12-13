@@ -3,6 +3,7 @@
 本目录以 **[sources.json](./sources.json)** 作为单一事实来源，通过 `scripts/sync_qx_cookies.py` 一次生成并同步以下联动产物：
 
 - **[cookies.snippet](./cookies.snippet)**：供手机端 Quantumult X 订阅，根据匹配到的 HTTPS 请求抓取 Cookie 并写入 BoxJS。
+- **[boxjs.json](./boxjs.json)**：供手机端 BoxJS 一次性聚合订阅，自动合并上游 BoxJS 订阅（如 `MaYIHEI/paperclip`）与全部新增扩展脚本的 Cookie 键，确保同步到 Gist 时不会漏导任何键。
 - **[qinglong-manifest.json](./qinglong-manifest.json)**：供青龙面板消费，自动拉取上游执行脚本、映射 Cookie 环境变量、判断兼容模式并按需创建/启停定时任务。
 - **[README.md](./README.md)**：自动维护当前已启用的 Cookie 规则清单。
 
@@ -16,6 +17,12 @@ https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/cookies.snip
 
 如果使用的是仓库副本，请将链接替换为你自己的 raw 文件地址。启用该重写资源，并按 Quantumult X 的要求配置 HTTPS 解密及受信任证书；否则 HTTPS 请求的请求头或请求体规则无法运行。随后打开对应 App，触发匹配的请求。
 
+在手机 **BoxJS → 应用订阅** 中只需添加这一条聚合订阅（已内置合并 `MaYIHEI/paperclip` 与本仓库新增的所有扩展脚本，原 `paperclip.boxjs.json` 订阅可停用以免重复）：
+
+```text
+https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/boxjs.json
+```
+
 ## Quantumult X + 青龙联动规则
 
 ### 1. `sources.json` 配置规范
@@ -28,6 +35,7 @@ https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/cookies.snip
 | `enabled` | 是 | 是否启用（`true` / `false`） |
 | `type` | 是 | 规则解析类型：`loon_lpx`（Loon `.lpx` 插件）、`qx_snippet`（QX 重写片段）、`script_comment`（单脚本头部注释） |
 | `url` | 是 | 远程 `http(s)://` 地址，或仓库内相对路径（用于无上游的散装/自改脚本，如 `quantumultx/local/demo.js`） |
+| `boxjs_url` | 否 | 上游 BoxJS 订阅地址（如 `MaYIHEI/paperclip` 的 `paperclip.boxjs.json`），配置后自动并入 `boxjs.json` |
 | `platform` | 否 | 默认平台标签：`App`、`小程序`、`未注明`（脚本路径含 `/app/` 或 `/miniprogram/` 时自动识别） |
 | `include_tags` / `exclude_tags` | 否 | 按规则 tag 白名单/黑名单过滤 |
 | `qinglong` | 否 | 是否输出到 `qinglong-manifest.json`（默认 `true`；已在青龙原生订阅的大库如 `MaYIHEI/paperclip` 设为 `false`） |
@@ -119,3 +127,4 @@ Cookie 属于敏感凭据。请勿公开分享捕获日志、导出数据或包�
 | `README.md`       | 导入和使用说明                                  |
 | `sources.json` | 外部 Cookie 规则来源配置 |
 | `qinglong-manifest.json` | 青龙自动联动清单（脚本 URL、Cookie 键与定时映射） |
+| `boxjs.json` | BoxJS 聚合应用订阅（合并上游订阅与扩展脚本 Cookie 键） |

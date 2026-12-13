@@ -6,6 +6,7 @@ from pathlib import Path
 from sync_qx_cookies import (
     ParsedSource,
     Rule,
+    build_boxjs_subscription,
     build_qinglong_manifest,
     deduplicate_rules,
     default_staggered_cron,
@@ -340,6 +341,61 @@ if ($.isNode()) {}
             )
             with self.assertRaises(ValueError):
                 load_sources(bad_cfg, root=root)
+
+    def test_build_boxjs_subscription_merges_upstream_and_manifest_apps(self):
+        upstream_boxjs = json.dumps(
+            {
+                "id": "MaYIHEI.paperclip",
+                "name": "Paperclip",
+                "apps": [
+                    {
+                        "id": "paperclip.ppmt",
+                        "name": "泡泡玛特",
+                        "keys": ["ppmt_data", "ppmt_clear"],
+                        "settings": [],
+                    }
+                ],
+            }
+        )
+        sources = [
+            {
+                "name": "MaYIHEI/paperclip",
+                "enabled": True,
+                "boxjs_url": "https://example.com/paperclip.boxjs.json",
+            }
+        ]
+        manifest = {
+            "apps": [
+                {
+                    "app_id": "ext.sliverkiss_mxbc",
+                    "name": "蜜雪冰城",
+                    "source": "Sliverkiss (Gist)",
+                    "run_url": "https://gist.example/mxbc.js",
+                    "cookie_keys": ["mxbc_data"],
+                    "aux_keys": ["mxbc_notify"],
+                },
+                {
+                    "app_id": "paperclip.ppmt",
+                    "name": "重复 ID 应跳过",
+                    "source": "Dup",
+                    "run_url": "https://example.com/dup.js",
+                    "cookie_keys": ["dup_data"],
+                    "aux_keys": [],
+                },
+            ]
+        }
+        sub = build_boxjs_subscription(
+            sources,
+            manifest,
+            fetcher=lambda url: upstream_boxjs if url == "https://example.com/paperclip.boxjs.json" else "",
+        )
+        self.assertEqual(sub["id"], "beenewtree.proxy.boxjs")
+        self.assertEqual(len(sub["apps"]), 2)
+        self.assertEqual(sub["apps"][0]["id"], "paperclip.ppmt")
+        self.assertEqual(sub["apps"][1]["id"], "ext.sliverkiss_mxbc")
+        self.assertEqual(sub["apps"][1]["keys"], ["mxbc_data", "mxbc_notify"])
+        self.assertEqual(sub["apps"][1]["settings"][0]["type"], "textarea")
+        self.assertEqual(sub["apps"][1]["settings"][1]["type"], "boolean")
 
 
 if __name__ == "__main__":
