@@ -114,6 +114,7 @@ AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新
 | 36 | 林里 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 37 | 影视飓风 | 小程序 | [MaYIHEI/paperclip](https://github.com/MaYIHEI/paperclip) |
 | 38 | 蜜雪冰城获取token | 小程序 | [Sliverkiss (Gist)](https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js) |
+| 39 | 长安服务中心 获取 Token | 小程序 | [beenewtree (Local)](https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/changan_cservice.js) |
 
 ## 安全提示
 

@@ -17,5 +17,14 @@
     "url": "https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js",
     "include_tags": [],
     "exclude_tags": []
+  },
+  {
+    "name": "beenewtree (Local)",
+    "enabled": true,
+    "type": "script_comment",
+    "platform": "小程序",
+    "url": "quantumultx/local/changan_cservice.js",
+    "include_tags": [],
+    "exclude_tags": []
   }
 ]
