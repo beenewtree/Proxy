@@ -27,6 +27,23 @@ const DEFAULT_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.56(0x18003830) NetType/WIFI Language/zh_CN";
 const DEFAULT_REFERER = "https://servicewechat.com/wxb999ffb64a870af2/141/page-frame.html";
 
+function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function isFastDebugMode() {
+  return $.isNode() && String(process.env.DEBUG || "") === "1";
+}
+
+async function humanPause(minMs, maxMs, label) {
+  if (isFastDebugMode()) return;
+  const ms = randomInt(minMs, maxMs);
+  if (label) {
+    $.log(`${label}，随机等待 ${(ms / 1000).toFixed(1)} 秒...`);
+  }
+  await $.wait(ms);
+}
+
 const $ = new Env(SCRIPT_NAME);
 
 !(async () => {
@@ -163,12 +180,17 @@ function captureToken() {
 }
 
 function buildHeaders(token, contentType) {
-  return {
+  const ct = contentType || "application/json";
+  const headers = {
     Authorization: token,
-    "content-type": contentType || "application/json",
+    "content-type": ct,
     Referer: DEFAULT_REFERER,
     "User-Agent": DEFAULT_UA,
   };
+  if (ct === "application/json") {
+    headers.charset = "utf-8";
+  }
+  return headers;
 }
 
 async function apiRequest(method, path, token, body, contentType) {
@@ -232,6 +254,7 @@ async function runSingleAccount(token, index) {
   }
 
   // 2. 查询当前签到状态
+  await humanPause(1200, 2800);
   const infoResp = await apiRequest("GET", "/sign/getSignInfo", activeToken);
   const infoJson = infoResp.data || {};
   if (infoJson.code !== 200 || !infoJson.success || !infoJson.data) {
@@ -259,11 +282,13 @@ async function runSingleAccount(token, index) {
   let continuousDays = signInfo.continuousSignDays;
   let totalDays = signInfo.totalSignDays;
   let lotteryChance = Number(signInfo.todayRemainLotteryChance || 0);
+  let didSign = false;
 
   // 3. 如未签到则执行签到
   if (signInfo.signedToday) {
     statusText = "今日已签到";
   } else {
+    await humanPause(1500, 3500);
     const signResp = await apiRequest(
       "POST",
       "/sign/doSign",
@@ -282,6 +307,7 @@ async function runSingleAccount(token, index) {
       };
     }
 
+    didSign = true;
     const signData = signJson.data || {};
     monthDays = signData.monthSignDays ?? monthDays;
     continuousDays = signData.continuousDays ?? continuousDays;
@@ -296,23 +322,10 @@ async function runSingleAccount(token, index) {
       rewardParts.push(`+${reward.lotteryChance} 次盲盒机会`);
     }
     statusText = rewardParts.length ? `签到成功（${rewardParts.join("，")}）` : "签到成功";
-
-    // 签到后再查一次签到信息，确认当日盲盒剩余次数
-    try {
-      const postInfoResp = await apiRequest("GET", "/sign/getSignInfo", activeToken);
-      const postData = postInfoResp.data && postInfoResp.data.data;
-      if (postData) {
-        monthDays = postData.monthSignDays ?? monthDays;
-        continuousDays = postData.continuousSignDays ?? continuousDays;
-        totalDays = postData.totalSignDays ?? totalDays;
-        lotteryChance = Math.max(lotteryChance, Number(postData.todayRemainLotteryChance || 0));
-      }
-    } catch (_) {
-      // ignore secondary query failure
-    }
   }
 
   // 4. 查询当前会员积分
+  await humanPause(1000, 2200);
   let pointText = "";
   try {
     const pointResp = await apiRequest("GET", "/crm/getMemberPoint", activeToken);
@@ -325,6 +338,23 @@ async function runSingleAccount(token, index) {
     }
   } catch (err) {
     $.log(`【${displayName}】查询积分失败: ${err.message || err}`);
+  }
+
+  // 签到后复查一次签到信息，确认当日盲盒剩余次数
+  if (didSign) {
+    await humanPause(800, 1800);
+    try {
+      const postInfoResp = await apiRequest("GET", "/sign/getSignInfo", activeToken);
+      const postData = postInfoResp.data && postInfoResp.data.data;
+      if (postData) {
+        monthDays = postData.monthSignDays ?? monthDays;
+        continuousDays = postData.continuousSignDays ?? continuousDays;
+        totalDays = postData.totalSignDays ?? totalDays;
+        lotteryChance = Math.max(lotteryChance, Number(postData.todayRemainLotteryChance || 0));
+      }
+    } catch (_) {
+      // ignore secondary query failure
+    }
   }
 
   if (lotteryChance > 0 || Number(monthDays) === 10) {
@@ -351,12 +381,20 @@ async function runAllAccounts() {
     return;
   }
 
-  $.log(`共加载 ${tokens.length} 个账号，开始执行每日签到...`);
+  $.log(`共加载 ${tokens.length} 个账号，准备执行每日签到...`);
+  if ($.isNode()) {
+    await humanPause(10000, 180000, "错峰启动");
+  } else {
+    await humanPause(800, 2500, "错峰启动");
+  }
   const summaries = [];
   const updatedTokens = [];
   let anyRefreshed = false;
 
   for (let i = 0; i < tokens.length; i++) {
+    if (i > 0) {
+      await humanPause(2000, 5000);
+    }
     try {
       const result = await runSingleAccount(tokens[i], i);
       summaries.push(result.summary);
@@ -389,6 +427,8 @@ function Env(name) {
   this.log = (msg) => {
     console.log(`[${this.name}] ${msg}`);
   };
+
+  this.wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   this.getdata = (key) => {
     if (this.isQuanX()) return $prefs.valueForKey(key);
