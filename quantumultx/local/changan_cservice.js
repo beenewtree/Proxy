@@ -17,7 +17,7 @@ hostname = cservice.changan.com.cn
 ^https:\/\/cservice\.changan\.com\.cn\/serverCenter\/(?:sign\/getSignInfo|login\/refreshToken|crm\/getMemberPoint)$ url script-request-header https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/changan_cservice.js
 
 [task_local]
-18 8 * * * https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/changan_cservice.js, tag=长安服务中心 每日签到, enabled=true
+18 8 * * * https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/changan_cservice.js, tag=长安服务中心 每日签到, img-url=https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/icons/changan_cservice.png, enabled=true
 */
 
 const SCRIPT_NAME = "长安服务中心";

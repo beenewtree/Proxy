@@ -448,6 +448,23 @@ def load_sources(path: Path = SOURCES_FILE, root: Path = ROOT) -> list[dict[str,
                 raise ValueError(f"Source {source_name!r} has an invalid boxjs_url")
             if not is_http_url(boxjs_url):
                 resolve_local_path(boxjs_url, root=root)
+        if "icon" in source:
+            icon = source["icon"]
+            if not isinstance(icon, str) or not icon.strip():
+                raise ValueError(f"Source {source_name!r} has an invalid icon")
+            if not is_http_url(icon):
+                resolve_local_path(icon, root=root)
+        if "icons" in source:
+            icons = source["icons"]
+            if (
+                not isinstance(icons, list)
+                or not (1 <= len(icons) <= 2)
+                or not all(isinstance(item, str) and item.strip() for item in icons)
+            ):
+                raise ValueError(f"Source {source_name!r} has an invalid icons list")
+            for item in icons:
+                if not is_http_url(item):
+                    resolve_local_path(item, root=root)
         for field in ("app_id", "task_name"):
             if field in source:
                 val = source[field]
@@ -877,6 +894,23 @@ def _source_repo_url(name: str, fallback_url: str) -> str:
     return resolve_public_url(fallback_url)
 
 
+def _resolve_source_icons(source: dict[str, object] | None) -> list[str]:
+    if not isinstance(source, dict):
+        return list(BOXJS_DEFAULT_ICONS)
+    raw_icons = source.get("icons")
+    if isinstance(raw_icons, list) and raw_icons:
+        resolved = [resolve_public_url(str(item).strip()) for item in raw_icons if str(item).strip()]
+        if len(resolved) == 1:
+            return [resolved[0], resolved[0]]
+        if len(resolved) >= 2:
+            return resolved[:2]
+    raw_icon = source.get("icon")
+    if isinstance(raw_icon, str) and raw_icon.strip():
+        resolved_single = resolve_public_url(raw_icon.strip())
+        return [resolved_single, resolved_single]
+    return list(BOXJS_DEFAULT_ICONS)
+
+
 def build_boxjs_subscription(
     sources: list[dict[str, object]],
     manifest: dict[str, object],
@@ -885,14 +919,17 @@ def build_boxjs_subscription(
     """Merge upstream BoxJS subscriptions (`boxjs_url`) with auto-generated entries from `manifest`."""
     apps: list[dict[str, object]] = []
     seen_ids: set[str] = set()
+    sources_by_name: dict[str, dict[str, object]] = {}
 
     for source in sources:
         if not source.get("enabled", True):
             continue
+        source_name = str(source.get("name") or "").strip()
+        if source_name:
+            sources_by_name[source_name] = source
         boxjs_url = source.get("boxjs_url")
         if not isinstance(boxjs_url, str) or not boxjs_url.strip():
             continue
-        source_name = str(source["name"])
         try:
             raw_text = fetcher(boxjs_url.strip())
             parsed = json.loads(raw_text)
@@ -960,7 +997,7 @@ def build_boxjs_subscription(
                     "author": source_name,
                     "repo": _source_repo_url(source_name, run_url),
                     "script": run_url,
-                    "icons": list(BOXJS_DEFAULT_ICONS),
+                    "icons": _resolve_source_icons(sources_by_name.get(source_name)),
                 }
             )
 

@@ -24,6 +24,7 @@
     "type": "script_comment",
     "platform": "小程序",
     "url": "quantumultx/local/changan_cservice.js",
+    "icon": "quantumultx/local/icons/changan_cservice.png",
     "include_tags": [],
     "exclude_tags": []
   }

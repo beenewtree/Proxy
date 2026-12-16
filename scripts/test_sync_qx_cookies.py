@@ -362,7 +362,12 @@ if ($.isNode()) {}
                 "name": "MaYIHEI/paperclip",
                 "enabled": True,
                 "boxjs_url": "https://example.com/paperclip.boxjs.json",
-            }
+            },
+            {
+                "name": "Sliverkiss (Gist)",
+                "enabled": True,
+                "icon": "quantumultx/local/icons/demo.png",
+            },
         ]
         manifest = {
             "apps": [
@@ -396,6 +401,13 @@ if ($.isNode()) {}
         self.assertEqual(sub["apps"][1]["keys"], ["mxbc_data", "mxbc_notify"])
         self.assertEqual(sub["apps"][1]["settings"][0]["type"], "textarea")
         self.assertEqual(sub["apps"][1]["settings"][1]["type"], "boolean")
+        self.assertEqual(
+            sub["apps"][1]["icons"],
+            [
+                "https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/icons/demo.png",
+                "https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/icons/demo.png",
+            ],
+        )
 
 
 if __name__ == "__main__":
