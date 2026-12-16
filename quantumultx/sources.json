@@ -27,5 +27,15 @@
     "icon": "quantumultx/local/icons/changan_cservice.png",
     "include_tags": [],
     "exclude_tags": []
+  },
+  {
+    "name": "ZenmoFeiShi/Qx",
+    "enabled": true,
+    "type": "script_comment",
+    "platform": "小程序",
+    "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/XXCD.js",
+    "task_name": "星星充电签到与任务",
+    "include_tags": [],
+    "exclude_tags": []
   }
 ]

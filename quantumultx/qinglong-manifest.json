@@ -47,6 +47,29 @@
       "runtime_mode": "node",
       "source_mode": "boxjs_authoritative",
       "status": "ready"
+    },
+    {
+      "app_id": "ext.zenmofeishi_qx_xxcd",
+      "name": "星星充电签到与任务",
+      "source": "ZenmoFeiShi/Qx",
+      "platform": "小程序",
+      "script_rel": "qx_auto/zenmofeishi_qx_xxcd.js",
+      "cookie_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/XXCD.js",
+      "run_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/XXCD.js",
+      "cookie_keys": [
+        "xxcd_qx_auth_v1"
+      ],
+      "aux_keys": [],
+      "tasks": [
+        {
+          "schedule": "50 8 * * *",
+          "name": "星星充电签到与任务"
+        }
+      ],
+      "cron_source": "script_comment",
+      "runtime_mode": "qx_shim",
+      "source_mode": "boxjs_authoritative",
+      "status": "ready"
     }
   ]
 }
