@@ -1,3 +1,34 @@
+# OpenClash / Mihomo 含节点或订阅的本地配置
 /openclash/prpr.yaml
 /openclash/赔钱机场.yaml
 /openclash/openclash-merged.yaml
+/openclash/proxy_provider/
+/openclash/*.local.yaml
+/openclash/*.local.yml
+
+# Quantumult X / Loon 导出的完整配置、备份与青龙私密同步脚本
+/quantumultx/quantumult_*.conf
+/quantumultx/Quantumult_*.conf
+/quantumultx/boxjs_backup*.json
+/quantumultx/*_ql.js
+/quantumultx/*_qinglong.js
+*.local.conf
+
+# 证书、私钥、环境变量与 Cookie/密钥导出文件
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+.env
+.env.*
+*.secret
+*.secrets
+*.cookie
+*.cookies
+
+# Python 与系统临时文件
+__pycache__/
+*.py[cod]
+.DS_Store
