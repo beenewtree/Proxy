@@ -6,8 +6,8 @@
 
 注意事项：
 1. 活动规则仅限中国大陆 IP，请确保 cservice.changan.com.cn 走直连
-2. 自然月累计签到满 10 天可获 1 次盲盒抽奖机会（当日有效，过期作废），脚本会在达标时提醒
-3. JWT 有效期约 29 天，脚本每次执行前会自动调用 refreshToken 校验与续期
+2. 自然月累计签到满 10 天可获 1 次盲盒抽奖机会（当日有效，过期作废），脚本会在达标时提醒；当月达标后自动休眠跳过签到，且每月 1~20 号宽松期内随机休签以贴近真人作息
+3. 青龙（Node.js）模式下会在启动后随机错峰等待 5 分钟 ~ 2.5 小时再执行；JWT 有效期约 29 天，脚本每次执行前会自动调用 refreshToken 校验与续期
 
 [MITM]
 hostname = cservice.changan.com.cn
@@ -24,8 +24,14 @@ const SCRIPT_NAME = "长安服务中心";
 const CK_KEY = "changan_cservice_token";
 const BASE_URL = "https://cservice.changan.com.cn/serverCenter";
 const DEFAULT_UA =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.56(0x18003830) NetType/WIFI Language/zh_CN";
-const DEFAULT_REFERER = "https://servicewechat.com/wxb999ffb64a870af2/141/page-frame.html";
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.81(0x1800512c) NetType/WIFI Language/zh_CN";
+const DEFAULT_REFERER = "https://servicewechat.com/wxb999ffb64a870af2/140/page-frame.html";
+const MONTHLY_SIGN_TARGET = 10;
+const RANDOM_SKIP_RATE = 0.3;
+const RANDOM_SKIP_MAX_DAY = 20;
+const MIN_BUFFER_DAYS = 5;
+const NODE_STARTUP_DELAY_MIN_MS = 5 * 60 * 1000;
+const NODE_STARTUP_DELAY_MAX_MS = 150 * 60 * 1000;
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -35,11 +41,66 @@ function isFastDebugMode() {
   return $.isNode() && String(process.env.DEBUG || "") === "1";
 }
 
+function formatWaitDuration(ms) {
+  if (ms >= 60000) {
+    const totalSec = Math.round(ms / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins} 分 ${secs} 秒`;
+  }
+  return `${(ms / 1000).toFixed(1)} 秒`;
+}
+
+function parseTodayDate(todayStr) {
+  const m = String(todayStr || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+  }
+  const bj = new Date(Date.now() + 8 * 3600 * 1000);
+  return {
+    year: bj.getUTCFullYear(),
+    month: bj.getUTCMonth() + 1,
+    day: bj.getUTCDate(),
+  };
+}
+
+function shouldRandomSkipToday(monthDays, todayStr) {
+  if (isFastDebugMode()) return false;
+  const signed = Number(monthDays || 0);
+  if (!Number.isFinite(signed) || signed >= MONTHLY_SIGN_TARGET) return false;
+  const { year, month, day } = parseTodayDate(todayStr);
+  if (day > RANDOM_SKIP_MAX_DAY) return false;
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const daysLeftInMonth = daysInMonth - day + 1;
+  const remainingNeeded = MONTHLY_SIGN_TARGET - signed;
+  const bufferDays = daysLeftInMonth - remainingNeeded;
+  if (bufferDays < MIN_BUFFER_DAYS) return false;
+  return Math.random() < RANDOM_SKIP_RATE;
+}
+
+function formatPointValue(val) {
+  if (val === undefined || val === null || val === "") return "";
+  const num = Number(val);
+  if (!Number.isFinite(num)) return String(val);
+  return Number.isInteger(num) ? String(num) : String(Math.trunc(num));
+}
+
+function formatPointText(integration, levelIntegration) {
+  const mainPt = formatPointValue(integration);
+  if (!mainPt) return "";
+  let text = `可用积分 ${mainPt}`;
+  const levelPt = formatPointValue(levelIntegration);
+  if (levelPt) {
+    text += `（成长值 ${levelPt}）`;
+  }
+  return text;
+}
+
 async function humanPause(minMs, maxMs, label) {
   if (isFastDebugMode()) return;
   const ms = randomInt(minMs, maxMs);
   if (label) {
-    $.log(`${label}，随机等待 ${(ms / 1000).toFixed(1)} 秒...`);
+    $.log(`${label}，随机等待 ${formatWaitDuration(ms)}...`);
   }
   await $.wait(ms);
 }
@@ -283,10 +344,17 @@ async function runSingleAccount(token, index) {
   let totalDays = signInfo.totalSignDays;
   let lotteryChance = Number(signInfo.todayRemainLotteryChance || 0);
   let didSign = false;
+  let skippedSign = false;
 
-  // 3. 如未签到则执行签到
+  // 3. 如未签到则按月度目标与自然作息策略决定是否执行签到
   if (signInfo.signedToday) {
     statusText = "今日已签到";
+  } else if (Number(monthDays || 0) >= MONTHLY_SIGN_TARGET) {
+    skippedSign = true;
+    statusText = "本月已达标，跳过签到";
+  } else if (shouldRandomSkipToday(monthDays, signInfo.today)) {
+    skippedSign = true;
+    statusText = "今日随机休签";
   } else {
     await humanPause(1500, 3500);
     const signResp = await apiRequest(
@@ -324,20 +392,22 @@ async function runSingleAccount(token, index) {
     statusText = rewardParts.length ? `签到成功（${rewardParts.join("，")}）` : "签到成功";
   }
 
-  // 4. 查询当前会员积分
-  await humanPause(1000, 2200);
+  // 4. 获取当前会员积分（跳过签到时优先复用 refreshToken 返回数据，减少多余请求）
   let pointText = "";
-  try {
-    const pointResp = await apiRequest("GET", "/crm/getMemberPoint", activeToken);
-    const pointData = pointResp.data && pointResp.data.data;
-    if (pointData && pointData.integration !== undefined) {
-      pointText = `可用积分 ${pointData.integration}`;
-      if (pointData.levelIntegration !== undefined) {
-        pointText += `（成长值 ${pointData.levelIntegration}）`;
+  if (skippedSign) {
+    pointText = formatPointText(userVO.memberPoints, userVO.ratingPoints);
+  }
+  if (!pointText) {
+    await humanPause(1000, 2200);
+    try {
+      const pointResp = await apiRequest("GET", "/crm/getMemberPoint", activeToken);
+      const pointData = pointResp.data && pointResp.data.data;
+      if (pointData && pointData.integration !== undefined) {
+        pointText = formatPointText(pointData.integration, pointData.levelIntegration);
       }
+    } catch (err) {
+      $.log(`【${displayName}】查询积分失败: ${err.message || err}`);
     }
-  } catch (err) {
-    $.log(`【${displayName}】查询积分失败: ${err.message || err}`);
   }
 
   // 签到后复查一次签到信息，确认当日盲盒剩余次数
@@ -357,7 +427,7 @@ async function runSingleAccount(token, index) {
     }
   }
 
-  if (lotteryChance > 0 || Number(monthDays) === 10) {
+  if (lotteryChance > 0 || (didSign && Number(monthDays) === MONTHLY_SIGN_TARGET)) {
     notes.push("🎁 已达标可开盲盒（当日有效，过期作废），请尽快打开「长安服务中心」小程序手动抽取！");
   }
 
@@ -383,7 +453,7 @@ async function runAllAccounts() {
 
   $.log(`共加载 ${tokens.length} 个账号，准备执行每日签到...`);
   if ($.isNode()) {
-    await humanPause(10000, 180000, "错峰启动");
+    await humanPause(NODE_STARTUP_DELAY_MIN_MS, NODE_STARTUP_DELAY_MAX_MS, "错峰启动");
   } else {
     await humanPause(800, 2500, "错峰启动");
   }
