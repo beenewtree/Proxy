@@ -1,5 +1,7 @@
 # Proxy 配置仓库
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
 本仓库用于集中维护个人代理客户端与自动化签到相关配置，涵盖 **Quantumult X**、**Loon** 与 **OpenClash** 规则及联动脚本。
 
 ## 目录结构
@@ -28,3 +30,7 @@
 - [MaYIHEI/pin](https://github.com/MaYIHEI/pin) — 图标资源
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — Loon 远程规则
 - [wf021325/qx](https://github.com/wf021325/qx) — 高德打车脚本
+
+## 许可证
+
+本仓库原创内容采用 [MIT + NO CLAUDE License (`MITNC-1.0`)](./LICENSE)（`LicenseRef-MITNC-1.0`）发布；引用的第三方开源脚本与规则版权及许可仍归原作者所有。
