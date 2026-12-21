@@ -70,6 +70,29 @@
       "runtime_mode": "qx_shim",
       "source_mode": "boxjs_authoritative",
       "status": "ready"
+    },
+    {
+      "app_id": "ext.zenmofeishi_qx_pdddk",
+      "name": "拼多多打卡",
+      "source": "ZenmoFeiShi/Qx",
+      "platform": "App",
+      "script_rel": "qx_auto/zenmofeishi_qx_pdddk.js",
+      "cookie_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.2.0",
+      "run_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.2.0",
+      "cookie_keys": [
+        "pdd_qx_state_v1"
+      ],
+      "aux_keys": [],
+      "tasks": [
+        {
+          "schedule": "18 8 * * *",
+          "name": "拼多多打卡"
+        }
+      ],
+      "cron_source": "script_comment",
+      "runtime_mode": "qx_shim",
+      "source_mode": "boxjs_authoritative",
+      "status": "ready"
     }
   ]
 }

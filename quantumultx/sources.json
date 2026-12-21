@@ -37,5 +37,15 @@
     "task_name": "星星充电签到与任务",
     "include_tags": [],
     "exclude_tags": []
+  },
+  {
+    "name": "ZenmoFeiShi/Qx",
+    "enabled": true,
+    "type": "script_comment",
+    "platform": "App",
+    "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js",
+    "task_name": "拼多多打卡",
+    "include_tags": [],
+    "exclude_tags": []
   }
 ]

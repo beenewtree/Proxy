@@ -1,5 +1,5 @@
 #!name=获取 Cookies
-hostname = api.weibo.cn, pbaccess.video.qq.com, vip.video.qq.com, api-takumi.miyoushe.com, api-takumi.mihoyo.com, app.mixcapp.com, shop-api.retail.mi.com, m.xiaomiyoupin.com, gw2c-hw-open.longfor.com, u6.y.qq.com, user-api-prd-mx.wandafilm.com, xunting.vbegin.com.cn, personal-act.wps.cn, api-cs.intsig.net, cn-wxmall.dreame.tech, cn-yx-wxmall.dreame.tech, www.nodeseek.com, pan1.me, pan.baidu.com, app-gw.shuye.com, client.app.coc.10086.cn, clientaccess.10086.cn, h5.bj.10086.cn, api.xiaoheihe.cn, popvip.paquapp.com, api.tuhu.cn, superapp-public.kiwa-tech.com, media.meituan.com, member-center.miniso.com, a.china-smartech.com, scrm-b.zjian.net, webapi.qmai.cn, ccsp-egmas.sf-express.com, interface3.music.163.com, h5.youzan.com, m5.amap.com, m5-zb.amap.com, api.hellobike.com, ikapp.health.ikang.com, user-api.smzdm.com, m.client.10010.com, loginxhm.10010.com, loginxx.10010.com, mxsa.mxbc.net, cservice.changan.com.cn, gateway.starcharge.com, gateway.sccncdn.com
+hostname = api.weibo.cn, pbaccess.video.qq.com, vip.video.qq.com, api-takumi.miyoushe.com, api-takumi.mihoyo.com, app.mixcapp.com, shop-api.retail.mi.com, m.xiaomiyoupin.com, gw2c-hw-open.longfor.com, u6.y.qq.com, user-api-prd-mx.wandafilm.com, xunting.vbegin.com.cn, personal-act.wps.cn, api-cs.intsig.net, cn-wxmall.dreame.tech, cn-yx-wxmall.dreame.tech, www.nodeseek.com, pan1.me, pan.baidu.com, app-gw.shuye.com, client.app.coc.10086.cn, clientaccess.10086.cn, h5.bj.10086.cn, api.xiaoheihe.cn, popvip.paquapp.com, api.tuhu.cn, superapp-public.kiwa-tech.com, media.meituan.com, member-center.miniso.com, a.china-smartech.com, scrm-b.zjian.net, webapi.qmai.cn, ccsp-egmas.sf-express.com, interface3.music.163.com, h5.youzan.com, m5.amap.com, m5-zb.amap.com, api.hellobike.com, ikapp.health.ikang.com, user-api.smzdm.com, m.client.10010.com, loginxhm.10010.com, loginxx.10010.com, mxsa.mxbc.net, cservice.changan.com.cn, gateway.starcharge.com, gateway.sccncdn.com, m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
 
 # 来源：MaYIHEI/paperclip
 
@@ -140,3 +140,14 @@ https:\/\/a\.china-smartech\.com\/restful\/mall\/\d+\/checkInForm url script-req
 
 # [小程序] XXCD
 ^https:\/\/gateway\.(sccncdn\.com|starcharge\.com)\/apph5\/.* url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/XXCD.js
+
+# 来源：ZenmoFeiShi/Qx
+
+# [App] pdddk
+^https:\/\/m\.pinduoduo\.net\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.2.0
+
+# [App] pdddk
+^https:\/\/api\.pinduoduo\.com\/api\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.2.0
+
+# [App] pdddk
+^https:\/\/mobile\.yangkeduo\.com\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js?v=1.2.0

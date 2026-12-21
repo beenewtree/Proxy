@@ -116,6 +116,7 @@ AI 会自动分析源码类型、平台、分离式脚本与 Cookie 键，更新
 | 38 | 蜜雪冰城获取token | 小程序 | [Sliverkiss (Gist)](https://gist.githubusercontent.com/Sliverkiss/865c82e42a5730bb696f6700ebb94cee/raw/mxbc.js) |
 | 39 | 长安服务中心 获取 Token | 小程序 | [beenewtree (Local)](https://raw.githubusercontent.com/beenewtree/Proxy/main/quantumultx/local/changan_cservice.js) |
 | 40 | XXCD | 小程序 | [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) |
+| 41 | pdddk | App | [ZenmoFeiShi/Qx](https://github.com/ZenmoFeiShi/Qx) |
 
 ## 安全提示
 
