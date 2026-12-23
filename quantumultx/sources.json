@@ -47,5 +47,15 @@
     "task_name": "拼多多打卡",
     "include_tags": [],
     "exclude_tags": []
+  },
+  {
+    "name": "ZenmoFeiShi/Qx",
+    "enabled": true,
+    "type": "script_comment",
+    "platform": "小程序",
+    "url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/teld.js",
+    "task_name": "特来电签到",
+    "include_tags": [],
+    "exclude_tags": []
   }
 ]

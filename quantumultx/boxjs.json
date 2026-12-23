@@ -2112,6 +2112,31 @@
         "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/box.png",
         "https://raw.githubusercontent.com/Orz-3/mini/master/Color/box.png"
       ]
+    },
+    {
+      "id": "ext.zenmofeishi_qx_teld",
+      "name": "特来电签到",
+      "keys": [
+        "teld_qx_auth_v1"
+      ],
+      "settings": [
+        {
+          "id": "teld_qx_auth_v1",
+          "name": "teld_qx_auth_v1",
+          "val": "",
+          "type": "textarea",
+          "autoGrow": true,
+          "rows": 3,
+          "desc": "自动抓取的 Cookie / Token（留空保存并同步 Gist 可在青龙停用该任务）"
+        }
+      ],
+      "author": "ZenmoFeiShi/Qx",
+      "repo": "https://github.com/ZenmoFeiShi/Qx",
+      "script": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/teld.js?v=1.0.0",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/box.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/box.png"
+      ]
     }
   ]
 }

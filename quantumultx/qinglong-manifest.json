@@ -93,6 +93,29 @@
       "runtime_mode": "qx_shim",
       "source_mode": "boxjs_authoritative",
       "status": "ready"
+    },
+    {
+      "app_id": "ext.zenmofeishi_qx_teld",
+      "name": "特来电签到",
+      "source": "ZenmoFeiShi/Qx",
+      "platform": "小程序",
+      "script_rel": "qx_auto/zenmofeishi_qx_teld.js",
+      "cookie_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/teld.js?v=1.0.0",
+      "run_url": "https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/teld.js?v=1.0.0",
+      "cookie_keys": [
+        "teld_qx_auth_v1"
+      ],
+      "aux_keys": [],
+      "tasks": [
+        {
+          "schedule": "25 8 * * *",
+          "name": "特来电签到与CK刷新"
+        }
+      ],
+      "cron_source": "script_comment",
+      "runtime_mode": "qx_shim",
+      "source_mode": "boxjs_authoritative",
+      "status": "ready"
     }
   ]
 }
